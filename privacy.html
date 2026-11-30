@@ -19,7 +19,7 @@
   <main class="container">
     <article class="legal">
       <h1>Privacy Policy</h1>
-      <p class="updated">Last updated: November 22, 2026</p>
+      <p class="updated">Last updated: November 30, 2026</p>
 
       <p><b>Short version:</b> Hushblock keeps your block list, settings and browsing statistics on your own device. We don’t have servers that receive this data, we don’t use analytics or ads, and we never sell data. If you buy Hushblock Pro, the payment is handled by Dodo Payments, our Merchant of Record.</p>
 
@@ -55,6 +55,16 @@
       </ul>
       <p>Uninstalling removes the hosts entries and the startup task and lets you delete your saved data.</p>
 
+      <h3 style="margin-top:22px">Hushblock for Mac</h3>
+      <p>The Mac app stores your lists, settings and statistics on your Mac only. To work it:</p>
+      <ul>
+        <li>checks the names of running apps and closes the ones on your block list;</li>
+        <li>notes which app is in front and whether you are active, to count screen time per app (it never records keystrokes, screenshots or what you do inside an app);</li>
+        <li>installs a small helper, after you enter your administrator password, that adds the websites you block to the macOS <code>hosts</code> file and removes them when blocking stops;</li>
+        <li>contacts only Dodo Payments’ license API (when you activate or re-check a Pro license) and, if you use learning goals, the study service described in section 4a.</li>
+      </ul>
+      <p>You can remove the website-blocking helper and its hosts entries from the app at any time.</p>
+
       <h2>4. Payments and licenses (Hushblock Pro)</h2>
       <p>Hushblock Pro is sold through <a href="https://dodopayments.com" target="_blank" rel="noopener">Dodo Payments</a>, which acts as our Merchant of Record: it is the seller of record for your purchase, processes your payment and handles sales tax and VAT. When you buy Pro you enter your email address and payment details on Dodo’s checkout page, not inside the extension. Dodo’s handling of that data is governed by the <a href="https://dodopayments.com/privacy-policy" target="_blank" rel="noopener">Dodo Payments privacy policy</a>.</p>
       <p>After purchase you receive a license key. To activate and periodically re-check it, the extension sends the license key, an activation ID and a device label (for example “Hushblock · Chrome on macOS”) to Dodo’s license API. Dodo returns whether the key is valid and, on activation, the plan name and the email address of the purchase, which are stored locally so you can see them in Settings. We can see your email, plan and payment status in our Dodo dashboard to provide support and refunds. We never see your full card details.</p>
@@ -62,6 +72,9 @@
 
       <h2>4a. Learning goals (Windows and Mac apps)</h2>
       <p>In the desktop apps you can start a focus session with a learning goal and let Hushblock check it with an AI quiz. Only then, the goal text you type (for example “Chemistry: redox reactions”), the session length and a random device ID are sent to our study service, which runs on <a href="https://supabase.com" target="_blank" rel="noopener">Supabase</a> and asks Google’s <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener">Gemini API</a> to write a study plan and quiz questions. Google may process this text under its own terms, so don’t type personal information into a goal. Your quiz answers are checked on your device and are never sent. The device ID is only used to limit how many quizzes one computer can create per day. If you check a goal with your own cards instead, nothing is sent at all.</p>
+
+      <h2>4b. Hushblock account (optional)</h2>
+      <p>You can use Hushblock without an account. If you create one at <a href="/account/">hushblock.app/account</a> to use Pro on several devices, our account provider <a href="https://supabase.com" target="_blank" rel="noopener">Supabase</a> stores your email address and either a securely hashed password or, if you choose “Continue with Google”, the basic profile Google shares with us (your email address, name and profile picture). We also store the Hushblock license keys linked to your account, so Pro can be turned on in each of your apps. We use this information only to sign you in and show your plan; your block lists, browsing and app usage never go to your account. To delete your account, email us and we’ll remove it.</p>
 
       <h2>5. What we don’t do</h2>
       <ul>

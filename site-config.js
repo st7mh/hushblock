@@ -17,8 +17,8 @@ window.SITE = {
   priceYear: '$29.99',
   priceYearPerMonth: '$2.50',
   // Dodo Payments checkout links (static payment links)
-  checkoutMonthly: 'https://checkout.dodopayments.com/buy/pdt_0NrmYGNB15mZohFfnClwT?quantity=1&redirect_url=https%3A%2F%2Fst7mh.github.io%2Fhushblock%2Fthanks.html&metadata_source=website',
-  checkoutYearly: 'https://checkout.dodopayments.com/buy/pdt_0NrmYGRc2VuDUfbc9Rr93?quantity=1&redirect_url=https%3A%2F%2Fst7mh.github.io%2Fhushblock%2Fthanks.html&metadata_source=website',
+  checkoutMonthly: 'https://checkout.dodopayments.com/buy/pdt_0NrmYGNB15mZohFfnClwT?quantity=1&redirect_url=https%3A%2F%2Fhushblock.app%2Fthanks.html&metadata_source=website',
+  checkoutYearly: 'https://checkout.dodopayments.com/buy/pdt_0NrmYGRc2VuDUfbc9Rr93?quantity=1&redirect_url=https%3A%2F%2Fhushblock.app%2Fthanks.html&metadata_source=website',
   // Accounts (Supabase). Both values are public — safe to keep in the site.
   supabaseUrl: 'https://cskmxkpxpybhrewwgiqb.supabase.co',
   supabaseKey: 'sb_publishable_pBCLKvw2ohvGkEjI6Ql_Tg_axI4vplc',

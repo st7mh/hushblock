@@ -30,8 +30,8 @@ window.SITE = {
     mac: {
       version: '1.1.2',
       url: 'https://hushblock.app/download/Hushblock-mac.zip',
-      size: '6.5 MB',
-      sha256: '08de6bcec9441bf19ca65ef9e7d017fcb45bc3d77ad709543c27f13fda71b860',
+      size: '6.4 MB',
+      sha256: 'd91948f97d3bd5804208b78e43fae789742d2652a1ce0d14326f8839ba1d61c2',
     },
     sha256: 'c286cb58b13fb3fc5e3d1ff9ad22380c519f002465152ecbfd7a9afd8c572abc',
   },

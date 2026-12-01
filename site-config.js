@@ -25,15 +25,15 @@ window.SITE = {
   // Windows app download (the installer lives in the download/ folder of this site)
   desktop: {
     version: '1.1.2',
-    windowsUrl: 'https://st7mh.github.io/hushblock/download/Hushblock-Setup.exe',
+    windowsUrl: 'https://hushblock.app/download/Hushblock-Setup.exe',
     size: '2.7 MB',
     mac: {
       version: '1.1.2',
-      url: 'https://st7mh.github.io/hushblock/download/Hushblock-mac.zip',
+      url: 'https://hushblock.app/download/Hushblock-mac.zip',
       size: '6.5 MB',
       sha256: '08de6bcec9441bf19ca65ef9e7d017fcb45bc3d77ad709543c27f13fda71b860',
     },
-    sha256: '6dfa0dc6a6e79b52fbc264fa5a3b53f906426909bf0b118a09a8d167b2f96a5a',
+    sha256: 'c286cb58b13fb3fc5e3d1ff9ad22380c519f002465152ecbfd7a9afd8c572abc',
   },
   // Where customers manage or cancel their subscription
   portalUrl: 'https://customer.dodopayments.com/login/bus_0NUrZESLEBLpA1DuJyvEQ',

@@ -4,7 +4,7 @@
 
 Key facts:
 - Free forever plan: block up to 5 websites and 3 apps, unlimited focus sessions, 1 schedule, 1 daily limit, 3 learning goals a day, 7 days of stats.
-- Pro: $29.99/year or $4.99/month, 7-day free trial, one license on up to 3 devices. Adds strict mode (can't stop or unblock early), allowlist mode, keyword blocking, password protection, unlimited sites/apps/schedules/limits/learning goals, 90-day history and CSV export.
+- Pro: $29.99/year or $4.99/month, 7-day free trial, one license on up to 4 devices. Adds strict mode (can't stop or unblock early), allowlist mode, keyword blocking, password protection, unlimited sites/apps/schedules/limits/learning goals, 90-day history and CSV export.
 - Can block only YouTube Shorts (youtube.com/shorts) while the rest of YouTube keeps working.
 - Private: block lists and statistics stay on the device; no ads or tracking.
 - Not available on iPhone or Android yet.

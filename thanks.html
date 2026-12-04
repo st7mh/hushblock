@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
+  <script>try{var t=localStorage.getItem("hb-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Thank you — Hushblock Pro</title>
   <meta name="robots" content="noindex" />
@@ -48,7 +49,7 @@
         <b>Using the Hushblock app on Windows or Mac?</b>
         <p style="margin:8px 0 12px">Pro works in the Windows and Mac apps with the same key.</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn primary sm" id="openApp" href="hushblock://activate">Activate in the app</a><a class="btn ghost sm" href="desktop/">Download for Windows or Mac</a></div>
-        <p class="small-note" style="margin-top:10px">One key works on up to 3 devices. Manage or cancel anytime in the <a class="js-portal" href="#">customer portal</a>.</p>
+        <p class="small-note" style="margin-top:10px">Pro works on up to 4 devices. Manage or cancel anytime in the <a class="js-portal" href="#">customer portal</a>.</p>
       </div>
     </section>
     <section class="thanks hidden" id="fail" style="display:none">
@@ -95,5 +96,6 @@
       }
     })();
   </script>
+  <script src="theme.js" defer></script>
 </body>
 </html>

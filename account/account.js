@@ -82,6 +82,7 @@
     crown: ['M4 8l4 4 4-7 4 7 4-4-2 11H6z'],
     mail: ['M4 6h16v12H4z', 'M4 7l8 6 8-6'],
     key: ['M8 11a4 4 0 1 0 0 8 4 4 0 0 0 0-8z', 'M11 12l8-8M16 7l2 2M14 9l2 2'],
+    phone: ['M8 2.5h8A1.5 1.5 0 0 1 17.5 4v16a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 20V4A1.5 1.5 0 0 1 8 2.5z', 'M11 18.5h2'],
     globe: ['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', 'M3.5 12h17M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z'],
   };
   function icon(name) {
@@ -137,6 +138,7 @@
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'implicit' },
   });
 
+  var DEVICE_LIMIT = 4;
   var DEVICE_NAME = { windows: 'Hushblock for Windows', mac: 'Hushblock for Mac', extension: 'the Hushblock browser extension' };
 
   function redirectBack(extra) {
@@ -174,9 +176,9 @@
     return h('div', { class: 'auth-side' },
       h('div', { class: 'mark' }, h('img', { src: '../img/logo.svg', alt: '' }), 'Hushblock'),
       h('h2', {}, DEVICE_NAME[device] ? 'Sign in to finish setting up ' + DEVICE_NAME[device] + '.' : 'One account for all your devices.'),
-      h('p', {}, 'Your Hushblock account carries Pro to the Windows app, the Mac app and the browser extension.'),
+      h('p', {}, 'Your Hushblock account carries Pro to the Windows app, the Mac app, the browser extension and the iPhone app.'),
       h('ul', { class: 'perks' },
-        perk(icon('devices'), 'Pro everywhere', 'Windows, Mac and browser — up to 3 devices.'),
+        perk(icon('devices'), 'Pro everywhere', 'Windows, Mac, browsers and iPhone — up to 4 devices.'),
         perk(icon('search'), 'Found automatically', 'Purchases made with your email appear by themselves.'),
         perk(icon('shield'), 'Private', 'We never see which apps or sites you block.')),
       h('p', { class: 'fine' }, 'Free plan users don’t need an account — just download and start.'));
@@ -386,12 +388,50 @@
           h('a', { class: 'btn ghost sm', href: macDl, download: M.url ? '' : null }, 'Download')]
         : [h('a', { class: 'btn primary sm', href: macDl, download: M.url ? '' : null }, 'Download')]));
 
+    var phone = h('div', { class: 'device' },
+      h('div', { class: 'dic' }, icon('phone')),
+      h('div', {}, h('b', {}, 'iPhone app'),
+        h('div', { class: 'how' }, best
+          ? 'Sign in with this account in Hushblock for iPhone — Pro turns on by itself.'
+          : 'Blocks apps on your iPhone with Screen Time. Coming soon to the App Store.')),
+      h('div', { class: 'acts' }, h('span', { class: 'pill soon' }, 'Coming soon')));
+
+    var limit = (best && best.limit) || DEVICE_LIMIT;
     return h('section', { class: 'card' },
       h('h2', {}, best ? 'Turn on Pro on your devices' : 'Get Hushblock on your devices'),
       h('p', { class: 'sub' }, best
-        ? 'Each device uses one of your 3 activations' + (best.activations ? ' — ' + best.activations.replace('/', ' of ') + ' used.' : '.')
+        ? 'Pro works on up to ' + limit + ' devices — computers, browsers and phones.'
         : 'The free plan works without an account. Upgrade any time to unlock everything.'),
-      h('div', { class: 'devices' }, win, ext, mac));
+      h('div', { class: 'devices' }, win, ext, mac, phone));
+  }
+
+  // Devices currently using Pro, with a way to free a place.
+  function proDevicesCard(best) {
+    var list = best.devices || [];
+    var limit = best.limit || DEVICE_LIMIT;
+    var kind = function (n) {
+      n = (n || '').toLowerCase();
+      if (/iphone|ipad/.test(n)) return 'phone';
+      if (/chrome|edge|firefox|browser/.test(n)) return 'globe';
+      return 'devices';
+    };
+    var pretty = function (n) { return String(n || 'Device').replace(/^Hushblock\s*[·-]\s*/, ''); };
+    var rows = list.map(function (d) {
+      var added = d.created_at ? new Date(d.created_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+      return h('div', { class: 'pdev' },
+        h('div', { class: 'dic' }, icon(kind(d.name))),
+        h('div', { class: 'grow' }, h('b', {}, pretty(d.name)), added ? h('div', { class: 'how' }, 'Added ' + added) : null),
+        h('button', { class: 'linkbtn', type: 'button', onclick: function (e) {
+          if (!confirm('Remove “' + pretty(d.name) + '” from Pro? It goes back to the free plan and its place is freed.')) return;
+          accountAction({ action: 'remove_device', instance_id: d.id }, e.currentTarget, 'Device removed. Its place is free.');
+        } }, 'Remove'));
+    });
+    return h('section', { class: 'card' },
+      h('div', { class: 'card-head' }, h('h2', {}, 'Devices using Pro'), h('span', { class: 'pill ' + (list.length >= limit ? 'free' : 'ok') }, list.length + ' of ' + limit)),
+      h('p', { class: 'sub' }, list.length >= limit
+        ? 'All ' + limit + ' places are in use. Remove a device you no longer use to turn on Pro somewhere else.'
+        : 'Each computer, browser or phone with Pro takes one place. Remove one any time to free it.'),
+      rows.length ? h('div', { class: 'pdevs' }, rows) : h('p', { class: 'sub' }, 'No devices yet — click Activate below on the device you want.'));
   }
 
   function accountView(a) {
@@ -434,6 +474,7 @@
         h('p', { class: 'sub', style: 'margin-top:12px' }, 'Pay with ', h('b', {}, a.email), ' and Pro appears here automatically.')));
     }
 
+    if (best && best.source !== 'linked') out.push(proDevicesCard(best));
     out.push(devicesCard(best, a.email));
 
     // License key + linking another key
@@ -441,23 +482,21 @@
     var linkBtn = h('button', { class: 'btn ghost', type: 'submit' }, 'Add key');
     var linked = a.keys.filter(function (k) { return k.source === 'linked'; });
     var keyCard = h('section', { class: 'card' },
-      h('h2', {}, 'License key'),
-      best ? [h('p', { class: 'sub' }, 'You can also paste this key in any Hushblock app under Pro.'),
-        h('div', { class: 'keybox' }, h('code', { id: 'keyText' }, mask(best.key)),
-          h('button', { class: 'btn ghost sm', type: 'button', onclick: function (e) {
-            var c = $('#keyText');
-            var showing = c.textContent === best.key;
-            c.textContent = showing ? mask(best.key) : best.key;
-            e.currentTarget.textContent = showing ? 'Show' : 'Hide';
-          } }, 'Show'),
-          h('button', { class: 'btn primary sm', type: 'button', onclick: function () {
-            navigator.clipboard.writeText(best.key).then(function () { toast('License key copied.'); }, function () { toast('Couldn’t copy — click Show and copy it by hand.'); });
-          } }, 'Copy'))]
-        : h('p', { class: 'sub' }, 'No license key on this account yet.'),
       h('details', { class: 'more', open: !best && linked.length ? true : null },
-        h('summary', {}, 'Bought Pro with a different email?'),
+        h('summary', {}, 'License key and other emails'),
         h('div', { class: 'inner' },
-          h('p', { class: 'sub', style: 'margin:0' }, 'Add that license key here and it will follow this account.'),
+          best ? [h('p', { class: 'sub', style: 'margin:0' }, 'You don’t need the key: signing in or clicking Activate turns on Pro. Keep it for support or offline setup.'),
+            h('div', { class: 'keybox' }, h('code', { id: 'keyText' }, mask(best.key)),
+              h('button', { class: 'btn ghost sm', type: 'button', onclick: function (e) {
+                var c = $('#keyText');
+                var showing = c.textContent === best.key;
+                c.textContent = showing ? mask(best.key) : best.key;
+                e.currentTarget.textContent = showing ? 'Show' : 'Hide';
+              } }, 'Show'),
+              h('button', { class: 'btn ghost sm', type: 'button', onclick: function () {
+                navigator.clipboard.writeText(best.key).then(function () { toast('License key copied.'); }, function () { toast('Couldn’t copy — click Show and copy it by hand.'); });
+              } }, 'Copy'))] : null,
+          h('p', { class: 'sub', style: 'margin:0' }, 'Bought Pro with a different email? Add that license key here and it will follow this account.'),
           linked.map(function (k) {
             return h('div', { class: 'keyline' }, h('code', {}, mask(k.key)), h('span', { class: 'pill ' + (k.active ? 'ok' : 'free') }, k.active ? 'Active' : 'Inactive'),
               h('button', { class: 'linkbtn', type: 'button', onclick: function (e) { accountAction({ action: 'unlink', key: k.key }, e.currentTarget, 'Key removed from your account.'); } }, 'Remove'));
@@ -471,7 +510,18 @@
 
     show(h('div', { class: 'dash' }, out));
 
-    // Came here from the Windows app: hand Pro straight back to it (once per key per tab).
+    // Came here from the browser extension: the thanks page hands the purchase to it (once per tab).
+    if (best && device === 'extension') {
+      var eflag = 'hb-sent-ext-' + best.key;
+      var esent = false;
+      try { esent = !!sessionStorage.getItem(eflag); sessionStorage.setItem(eflag, '1'); } catch (e) { /* ignore */ }
+      if (!esent) {
+        toast('Turning on Pro in your browser…');
+        setTimeout(function () { location.href = '../thanks.html?license_key=' + encodeURIComponent(best.key) + '&from=account'; }, 700);
+      }
+    }
+
+    // Came here from the Windows or Mac app: hand Pro straight back to it (once per key per tab).
     if (best && (device === 'windows' || device === 'mac')) {
       var flag = 'hb-sent-' + best.key;
       var sent = false;

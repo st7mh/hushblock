@@ -197,3 +197,19 @@ footer a:hover { color: var(--ink); }
 @media (max-width: 860px) { .steps-row { grid-template-columns: 1fr; } }
 footer .badges { width: 100%; display: flex; gap: 12px; flex-wrap: wrap; }
 footer .badges img { display: block; height: auto; }
+
+/* Theme chosen on the site (theme.js): force dark even when the system is light. */
+:root[data-theme="dark"] {
+  --bg: #0a0f0e; --surface: #121918; --surface-2: #18211f; --ink: #eaf1ef; --ink-2: #c4cecb; --muted: #8e9c98;
+  --line: #24302d; --brand: #2dd4bf; --brand-hover: #5eead4; --brand-soft: #0f2f2b; --brand-text: #5eead4; --pro: #fbbf24;
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 12px 40px rgba(0,0,0,.4);
+  color-scheme: dark;
+}
+:root[data-theme="dark"] .btn.primary { color: #03231f; }
+.theme-toggle { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); cursor: pointer; padding: 0; flex: none; }
+.theme-toggle:hover { color: var(--ink); border-color: color-mix(in srgb, var(--brand) 40%, var(--line)); }
+.theme-toggle:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.theme-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.nav .links + .theme-toggle { margin-left: 22px; }
+.nav .links + .theme-toggle + .nav-signin { margin-left: 0; }
+@media (max-width: 860px) { .theme-toggle { margin-left: auto; } .theme-toggle ~ .btn { margin-left: 0 !important; } }

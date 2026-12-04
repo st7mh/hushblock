@@ -139,3 +139,18 @@ details.more .inner { margin-top: 12px; display: flex; flex-direction: column; g
   .who span { display: none; }
 }
 @media (max-width: 860px) { .nav .links + .who, .who { margin-left: auto; } }
+:root[data-theme="dark"] .err { color: #f87171; }
+:root[data-theme="dark"] .notice.warn { background: #33260b; color: #fde68a; }
+/* Devices using Pro */
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.card-head h2 { margin: 0; }
+.pdevs { margin-top: 14px; display: flex; flex-direction: column; }
+.pdev { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.pdev:first-child { border-top: 0; }
+.pdev .dic { width: 40px; height: 40px; border-radius: 11px; background: var(--surface-2); color: var(--ink-2); display: grid; place-items: center; }
+.pdev .dic svg { width: 20px; height: 20px; }
+.pdev b { font-size: 15px; overflow-wrap: anywhere; }
+.pdev .how { color: var(--muted); font-size: 13.5px; margin-top: 2px; }
+.pdev .linkbtn { color: #c2410c; }
+:root[data-theme="dark"] .pdev .linkbtn { color: #fb923c; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pdev .linkbtn { color: #fb923c; } }

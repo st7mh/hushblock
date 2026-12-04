@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Back to Hushblock</title>
+  <link rel="icon" href="../img/favicon-32.png" />
+  <link rel="stylesheet" href="../style.css?v=20261128" />
+  <style>
+    .cb { min-height: 80vh; display: grid; place-content: center; text-align: center; gap: 14px; padding: 24px; }
+    .cb img { width: 56px; height: 56px; margin: 0 auto; }
+  </style>
+</head>
+<body>
+  <!-- Google sign-in from the iPhone app lands here, then hands the one-time code to the app.
+       Nothing is stored or sent anywhere else. -->
+  <main class="cb">
+    <img src="../img/logo.svg" alt="" />
+    <p id="msg">Returning to the Hushblock app…</p>
+    <p><a id="open" class="btn primary" href="hushblock://auth-callback">Open Hushblock</a></p>
+  </main>
+  <script>
+    (function () {
+      var q = new URLSearchParams(location.search);
+      var hq = new URLSearchParams(location.hash.slice(1));
+      var out = new URLSearchParams();
+      ['code', 'error', 'error_code', 'error_description'].forEach(function (k) {
+        var v = q.get(k) || hq.get(k);
+        if (v) out.set(k, v);
+      });
+      var url = 'hushblock://auth-callback?' + out.toString();
+      document.getElementById('open').href = url;
+      location.replace(url);
+    })();
+  </script>
+</body>
+</html>

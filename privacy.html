@@ -20,7 +20,7 @@
   <main class="container">
     <article class="legal">
       <h1>Privacy Policy</h1>
-      <p class="updated">Last updated: December 3, 2026</p>
+      <p class="updated">Last updated: December 7, 2026</p>
 
       <p><b>Short version:</b> Hushblock keeps your block list, settings and browsing statistics on your own device. We don’t have servers that receive this data, we don’t use analytics or ads, and we never sell data. If you buy Hushblock Pro, the payment is handled by Dodo Payments, our Merchant of Record.</p>
 
@@ -69,8 +69,10 @@
       <h3 style="margin-top:22px">Hushblock for iPhone</h3>
       <p>The iPhone app blocks apps and websites with Apple’s Screen Time framework (Family Controls). When you choose what to block, iOS gives Hushblock only opaque tokens: Hushblock never learns which apps or sites you picked, never sees what you do in them, and cannot read your browsing or app usage. Your decks, cards, schedules, settings and statistics (such as focus minutes and how many times a blocked app was opened) are stored only on your iPhone, in storage shared between the app and its Screen Time extensions. The iPhone app:</p>
       <ul>
-        <li>has no account, no analytics, no ads and no tracking;</li>
-        <li>sells Hushblock Pro only as an Apple In-App Purchase subscription: Apple handles the payment and your payment details, and the app only receives from the App Store whether your subscription is active;</li>
+        <li>has no analytics, no ads and no tracking;</li>
+        <li>works without an account; signing in to your optional Hushblock account (section 4b) is only used to turn on Pro you already bought on another device, and you can delete the account from the app at any time (Settings → Account → Delete account);</li>
+        <li>sells Hushblock Pro inside the app only as an Apple In-App Purchase subscription: Apple handles the payment and your payment details, and the app only receives from the App Store whether your subscription is active;</li>
+        <li>if you are signed in and your account has Pro, sends your license key, an activation ID and the device label “iPhone” to Dodo Payments’ license API to use one of your account’s device slots, and re-checks it from time to time;</li>
         <li>uses local notifications only to open your cards when you tap “Unlock” on a blocked app and to tell you when a session ends;</li>
         <li>keeps everything until you delete the app or use “Reset all data” in Settings.</li>
       </ul>
@@ -84,7 +86,7 @@
       <p>In the desktop apps you can start a focus session with a learning goal and let Hushblock check it with an AI quiz. Only then, the goal text you type (for example “Chemistry: redox reactions”), the session length and a random device ID are sent to our study service, which runs on <a href="https://supabase.com" target="_blank" rel="noopener">Supabase</a> and asks Google’s <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener">Gemini API</a> to write a study plan and quiz questions. Google may process this text under its own terms, so don’t type personal information into a goal. Your quiz answers are checked on your device and are never sent. The device ID is only used to limit how many quizzes one computer can create per day. If you check a goal with your own cards instead, nothing is sent at all.</p>
 
       <h2>4b. Hushblock account (optional)</h2>
-      <p>You can use Hushblock without an account. If you create one at <a href="/account/">hushblock.app/account</a> to use Pro on several devices, our account provider <a href="https://supabase.com" target="_blank" rel="noopener">Supabase</a> stores your email address and either a securely hashed password or, if you choose “Continue with Google”, the basic profile Google shares with us (your email address, name and profile picture). We also store the Hushblock license keys linked to your account, so Pro can be turned on in each of your apps. We use this information only to sign you in and show your plan; your block lists, browsing and app usage never go to your account. To delete your account, email us and we’ll remove it.</p>
+      <p>You can use Hushblock without an account. If you create one at <a href="/account/">hushblock.app/account</a> to use Pro on several devices, our account provider <a href="https://supabase.com" target="_blank" rel="noopener">Supabase</a> stores your email address and either a securely hashed password or, if you choose “Continue with Google”, the basic profile Google shares with us (your email address, name and profile picture). We also store the Hushblock license keys linked to your account, so Pro can be turned on in each of your apps. We use this information only to sign you in and show your plan; your block lists, browsing and app usage never go to your account. You can delete your account in the iPhone app (Settings → Account → Delete account), or email us and we’ll remove it.</p>
 
       <h2>5. What we don’t do</h2>
       <ul>

@@ -515,6 +515,27 @@
           } }, h('div', { style: 'flex:1;min-width:200px' }, keyIn), linkBtn))));
     out.push(keyCard);
 
+    // Delete the account (the same server function the iPhone app uses).
+    var delBtn = h('button', { class: 'btn ghost sm', type: 'button', onclick: async function () {
+      var msg = 'Delete your Hushblock account for good?\n\n' +
+        (best ? 'This does NOT cancel your Pro subscription — cancel it first with “Manage subscription”, or keep paying for it. Your license key keeps working in apps where it is already on.\n\n' : '') +
+        'Your sign-in and linked keys are removed. Data on your devices stays there.';
+      if (!window.confirm(msg)) return;
+      busy(delBtn, true, 'Deleting…');
+      var r = await sb.rpc('delete_user');
+      if (r.error) { busy(delBtn, false); toast('Couldn’t delete the account. Please try again.'); return; }
+      await sb.auth.signOut();
+      setWho('');
+      signInView();
+      toast('Your account was deleted.');
+    } }, 'Delete account');
+    out.push(h('section', { class: 'card' },
+      h('details', { class: 'more' },
+        h('summary', {}, 'Delete account'),
+        h('div', { class: 'inner' },
+          h('p', { class: 'sub', style: 'margin:0' }, 'Removes your Hushblock account and the keys linked to it. A paid subscription is managed by Dodo Payments and is not cancelled by this.'),
+          h('div', {}, delBtn)))));
+
     show(h('div', { class: 'dash' }, out));
 
     // Came here from the browser extension: the thanks page hands the purchase to it (once per tab).

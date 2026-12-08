@@ -20,6 +20,13 @@
   document.querySelectorAll('.js-email').forEach(function (a) { a.href = 'mailto:' + S.email; });
 
   // ---------- helpers (DOM is built from text nodes only) ----------
+  /** Checkout link with the account email filled in and locked, so the key always
+   *  lands on this account (no typos, no capital-letter or second-address mismatch). */
+  function buyUrl(base, email) {
+    if (!base || !email) return base;
+    return base + (base.indexOf('?') < 0 ? '?' : '&') + 'email=' + encodeURIComponent(email) + '&disableEmail=true';
+  }
+
   function h(tag, attrs) {
     var el = document.createElement(tag);
     attrs = attrs || {};
@@ -467,9 +474,9 @@
           h('div', { class: 'grow' }, h('h2', {}, 'Free plan', h('span', { class: 'pill free' }, 'Free')),
             h('div', { class: 'sub' }, 'Go Pro for unlimited apps and sites, strict mode, time limits and 90-day insights.'))),
         h('div', { class: 'upgrade' },
-          h('a', { class: 'up best', href: S.checkoutYearly }, h('span', { class: 'lbl' }, 'Yearly', h('span', { class: 'pill ok' }, 'Save 50%')),
+          h('a', { class: 'up best', href: buyUrl(S.checkoutYearly, a.email) }, h('span', { class: 'lbl' }, 'Yearly', h('span', { class: 'pill ok' }, 'Save 50%')),
             h('span', { class: 'amt' }, S.priceYear, h('small', {}, ' / year')), h('span', { class: 'note' }, 'About ' + S.priceYearPerMonth + ' a month')),
-          h('a', { class: 'up', href: S.checkoutMonthly }, h('span', { class: 'lbl' }, 'Monthly'),
+          h('a', { class: 'up', href: buyUrl(S.checkoutMonthly, a.email) }, h('span', { class: 'lbl' }, 'Monthly'),
             h('span', { class: 'amt' }, S.priceMonth, h('small', {}, ' / month')), h('span', { class: 'note' }, 'Cancel anytime'))),
         h('p', { class: 'sub', style: 'margin-top:12px' }, 'Pay with ', h('b', {}, a.email), ' and Pro appears here automatically.')));
     }

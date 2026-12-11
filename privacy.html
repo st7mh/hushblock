@@ -80,7 +80,7 @@
       <h2>4. Payments and licenses (Hushblock Pro)</h2>
       <p>Hushblock Pro is sold through <a href="https://dodopayments.com" target="_blank" rel="noopener">Dodo Payments</a>, which acts as our Merchant of Record: it is the seller of record for your purchase, processes your payment and handles sales tax and VAT. When you buy Pro you enter your email address and payment details on Dodo’s checkout page, not inside the extension. Dodo’s handling of that data is governed by the <a href="https://dodopayments.com/privacy-policy" target="_blank" rel="noopener">Dodo Payments privacy policy</a>.</p>
       <p>After purchase you receive a license key. To activate and periodically re-check it, the extension sends the license key, an activation ID and a device label (for example “Hushblock · Chrome on macOS”) to Dodo’s license API. Dodo returns whether the key is valid and, on activation, the plan name and the email address of the purchase, which are stored locally so you can see them in Settings. We can see your email, plan and payment status in our Dodo dashboard to provide support and refunds. We never see your full card details.</p>
-      <p>The free 7-day trial is started inside the extension and needs no payment details. A trial start date is saved in your browser’s extension storage (which Chrome may sync across your own devices if Chrome Sync is on) so the trial is only used once.</p>
+      <p>If you arrive through a partner link (for example <i>hushblock.app/?code=HB-NAME-20</i>), the website remembers that promo code in your browser’s local storage for 30 days to show it next to the prices, and counts the visit and a click on “Get Pro monthly” for that code. Only the code and the day are counted: no IP address, cookie or account is linked to it. When a purchase is made with a promo code, we see in our Dodo dashboard which code was used, so we can pay the partner who shared it.</p>
 
       <h2>4a. Learning goals (Windows and Mac apps)</h2>
       <p>In the desktop apps you can start a focus session with a learning goal and let Hushblock check it with an AI quiz. Only then, the goal text you type (for example “Chemistry: redox reactions”), the session length and a random device ID are sent to our study service, which runs on <a href="https://supabase.com" target="_blank" rel="noopener">Supabase</a> and asks Google’s <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener">Gemini API</a> to write a study plan and quiz questions. Google may process this text under its own terms, so don’t type personal information into a goal. Your quiz answers are checked on your device and are never sent. The device ID is only used to limit how many quizzes one computer can create per day. If you check a goal with your own cards instead, nothing is sent at all.</p>
@@ -117,7 +117,7 @@
     </div>
   </footer>
   <script src="site-config.js?v=20261128"></script>
-  <script src="site.js?v=20261128"></script>
+  <script src="site.js?v=20261212"></script>
   <script src="theme.js" defer></script>
 </body>
 </html>

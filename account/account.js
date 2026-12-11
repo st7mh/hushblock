@@ -14,6 +14,7 @@
   function h0(tag, cls, id) { var e = document.createElement(tag); e.className = cls; e.id = id; return e; }
   var params = new URLSearchParams(location.search);
   var device = params.get('device') || ''; // windows | mac | extension
+  var next = params.get('next') === 'admin' ? 'admin' : ''; // come back to the admin panel after sign-in
   var BASE = location.origin + location.pathname;
 
   document.querySelectorAll('.js-year').forEach(function (e) { e.textContent = new Date().getFullYear(); });
@@ -151,6 +152,7 @@
   function redirectBack(extra) {
     var q = new URLSearchParams();
     if (device) q.set('device', device);
+    if (next) q.set('next', next);
     if (extra) q.set(extra, '1');
     var s = q.toString();
     return BASE + (s ? '?' + s : '');
@@ -328,6 +330,7 @@
   async function loadAccount() {
     var sess = (await sb.auth.getSession()).data.session;
     if (!sess) return signInView();
+    if (next === 'admin') { location.replace(new URL('../admin/', location.href).href); return; }
     setWho(sess.user.email);
     show(h('div', { class: 'panel center loading' }, h('span', { class: 'spin' }), h('span', { class: 'muted' }, 'Loading your account…')));
     var r = await sb.functions.invoke('account', { body: { action: 'status' } });

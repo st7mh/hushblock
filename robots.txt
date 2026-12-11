@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /account/
+Disallow: /admin/
 Disallow: /thanks.html
 
 Sitemap: https://hushblock.app/sitemap.xml

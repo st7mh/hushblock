@@ -1,0 +1,302 @@
+[
+  {
+    "code": "HB-AAKASH-20",
+    "partner": "Aakash",
+    "status": "reserved",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-DAPHNE-20",
+    "partner": "Daphne",
+    "status": "reserved",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-KYLE-20",
+    "partner": "Kyle",
+    "status": "reserved",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-LILACH-20",
+    "partner": "Lilach",
+    "status": "reserved",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-ROHAN-20",
+    "partner": "Rohan",
+    "status": "reserved",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-TIAGO-20",
+    "partner": "Tiago",
+    "status": "reserved",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-P007-20",
+    "partner": null,
+    "status": "free",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-P008-20",
+    "partner": null,
+    "status": "free",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-P009-20",
+    "partner": null,
+    "status": "free",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-P010-20",
+    "partner": null,
+    "status": "free",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-P011-20",
+    "partner": null,
+    "status": "free",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-P012-20",
+    "partner": null,
+    "status": "free",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-P013-20",
+    "partner": null,
+    "status": "free",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-P014-20",
+    "partner": null,
+    "status": "free",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-P015-20",
+    "partner": null,
+    "status": "free",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-P016-20",
+    "partner": null,
+    "status": "free",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-P017-20",
+    "partner": null,
+    "status": "free",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-P018-20",
+    "partner": null,
+    "status": "free",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-P019-20",
+    "partner": null,
+    "status": "free",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-P020-20",
+    "partner": null,
+    "status": "free",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-P021-20",
+    "partner": null,
+    "status": "free",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-P022-20",
+    "partner": null,
+    "status": "free",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-P023-20",
+    "partner": null,
+    "status": "free",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-P024-20",
+    "partner": null,
+    "status": "free",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-P025-20",
+    "partner": null,
+    "status": "free",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-P026-20",
+    "partner": null,
+    "status": "free",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-P027-20",
+    "partner": null,
+    "status": "free",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-P028-20",
+    "partner": null,
+    "status": "free",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-P029-20",
+    "partner": null,
+    "status": "free",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-P030-20",
+    "partner": null,
+    "status": "free",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-P031-20",
+    "partner": null,
+    "status": "free",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-P032-20",
+    "partner": null,
+    "status": "free",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-P033-20",
+    "partner": null,
+    "status": "free",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-P034-20",
+    "partner": null,
+    "status": "free",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-P035-20",
+    "partner": null,
+    "status": "free",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-P036-20",
+    "partner": null,
+    "status": "free",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-P037-20",
+    "partner": null,
+    "status": "free",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-P038-20",
+    "partner": null,
+    "status": "free",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-P039-20",
+    "partner": null,
+    "status": "free",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-P040-20",
+    "partner": null,
+    "status": "free",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-P041-20",
+    "partner": null,
+    "status": "free",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-P042-20",
+    "partner": null,
+    "status": "free",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-P043-20",
+    "partner": null,
+    "status": "free",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-P044-20",
+    "partner": null,
+    "status": "free",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-P045-20",
+    "partner": null,
+    "status": "free",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-P046-20",
+    "partner": null,
+    "status": "free",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-P047-20",
+    "partner": null,
+    "status": "free",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-P048-20",
+    "partner": null,
+    "status": "free",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-P049-20",
+    "partner": null,
+    "status": "free",
+    "rate_percent": 30
+  },
+  {
+    "code": "HB-P050-20",
+    "partner": null,
+    "status": "free",
+    "rate_percent": 30
+  }
+]

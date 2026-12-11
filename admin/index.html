@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <script>try{var t=localStorage.getItem("hb-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Админка — Hushblock</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <link rel="icon" href="../img/favicon-32.png" />
+  <link rel="stylesheet" href="../style.css?v=20261128" />
+  <link rel="stylesheet" href="admin.css?v=20261212" />
+</head>
+<body class="adm">
+  <header class="nav">
+    <div class="container">
+      <a class="brand" href="../"><img src="../img/logo.svg" alt="" />Hushblock</a>
+      <span class="adm-pill">Админка</span>
+      <div id="who" class="adm-who"></div>
+    </div>
+  </header>
+
+  <main class="container adm-main">
+    <div id="notice" class="adm-notice" role="status" hidden></div>
+    <div id="view" aria-live="polite">
+      <div class="adm-card adm-loading"><span class="adm-spin"></span><span>Загрузка…</span></div>
+    </div>
+  </main>
+
+  <dialog id="dlg" class="adm-dialog"></dialog>
+  <div id="toast" class="adm-toast" role="status"></div>
+
+  <script src="../site-config.js?v=20261212"></script>
+  <script src="../account/supabase.js"></script>
+  <script src="admin.js?v=20261212"></script>
+</body>
+</html>

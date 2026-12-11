@@ -2,29 +2,28 @@
 // Receives Dodo Payments webhooks and records partner promo-code sales in the private
 // "partners" schema (see supabase/migrations/20261211220000_partner_promo_codes.sql).
 //
-// Endpoint URLs to add in Dodo → Developer → Webhooks:
-//   test mode: https://<project>.supabase.co/functions/v1/partner-webhook?env=test
-//   live mode: https://<project>.supabase.co/functions/v1/partner-webhook
-// Events: payment.succeeded, refund.succeeded, refund.failed, dispute.* (others are ignored).
-//
-// Secrets (Supabase → Edge Functions → Secrets):
-//   DODO_WEBHOOK_SECRET        – signing secret of the live endpoint (whsec_…)
-//   DODO_API_KEY               – live API key (already used by the "account" function)
-//   DODO_TEST_WEBHOOK_SECRET   – signing secret of the test-mode endpoint
-//   DODO_TEST_API_KEY          – test-mode API key
+// The webhook endpoint in Dodo and its signing secret are set up by the partner-admin
+// function (the secret is kept in Supabase Vault). An env secret overrides it if present:
+//   DODO_WEBHOOK_SECRET / DODO_TEST_WEBHOOK_SECRET.
+// Dodo API keys: DODO_API_KEY (live, also used by the "account" function), DODO_TEST_API_KEY.
 // Provided by Supabase: SUPABASE_DB_URL.
 // Function setting: "Verify JWT" OFF (Dodo signs its requests; the signature is checked here).
 
 import postgres from "npm:postgres@3.4.5";
-import { handle, type Mode, pgIngest } from "./handler.ts";
+import { Dodo, dodoBase, type Mode } from "../_shared/dodo.ts";
+import { webhookSecret } from "../_shared/partners.ts";
+import { handle, pgIngest } from "./handler.ts";
 
 const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, { prepare: false, max: 2 });
+const env = (name: string) => Deno.env.get(name);
 
 Deno.serve((req) =>
   handle(req, {
-    secret: (m: Mode) => Deno.env.get(m === "test" ? "DODO_TEST_WEBHOOK_SECRET" : "DODO_WEBHOOK_SECRET"),
-    apiKey: (m: Mode) => Deno.env.get(m === "test" ? "DODO_TEST_API_KEY" : "DODO_API_KEY"),
-    apiBase: (m: Mode) => m === "test" ? "https://test.dodopayments.com" : "https://live.dodopayments.com",
+    secret: (m: Mode) => webhookSecret(sql, m, env),
+    dodo: (m: Mode) => {
+      const key = env(m === "test" ? "DODO_TEST_API_KEY" : "DODO_API_KEY");
+      return key ? new Dodo(dodoBase(m), key) : null;
+    },
     ingest: pgIngest(sql),
   })
 );

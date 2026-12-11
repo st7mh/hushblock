@@ -81,4 +81,66 @@
   all('.js-buy-year').forEach((a) => S.checkoutYearly && (a.href = S.checkoutYearly));
   all('.js-portal').forEach((a) => S.portalUrl && (a.href = S.portalUrl));
   all('.js-year').forEach((el) => (el.textContent = String(new Date().getFullYear())));
+
+  // Partner links: hushblock.app/?code=HB-NAME-20. The code is remembered in this browser for
+  // 30 days and shown next to the prices; the visit and a click on "Get Pro monthly" are counted
+  // for that code (only the code and the day — no IP address, cookie or account).
+  (function partnerCode() {
+    const RX = /^HB-[A-Z0-9]{2,10}-20$/;
+    const KEY = 'hb-partner-code';
+    const TRACK = S.supabaseUrl ? S.supabaseUrl + '/functions/v1/partner-track' : '';
+    const day = new Date().toISOString().slice(0, 10);
+    const ping = (code, event) => {
+      if (!TRACK) return;
+      const k = 'hb-pc-' + event + '-' + code;
+      try { if (localStorage.getItem(k) === day) return; localStorage.setItem(k, day); } catch (e) { /* storage blocked */ }
+      try {
+        // text/plain keeps this a simple request (no preflight); the server reads it as JSON.
+        fetch(TRACK, { method: 'POST', mode: 'cors', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ code, event }) }).catch(() => {});
+      } catch (e) { /* old browser */ }
+    };
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { saved = null; }
+    let fromUrl = '';
+    try {
+      const q = new URLSearchParams(location.search);
+      fromUrl = (q.get('code') || q.get('ref') || '').trim().toUpperCase();
+    } catch (e) { fromUrl = ''; }
+    if (fromUrl && RX.test(fromUrl) && fromUrl.length <= 16) {
+      saved = { code: fromUrl, at: Date.now() };
+      try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) { /* storage blocked */ }
+      ping(fromUrl, 'visit');
+    }
+    if (!saved || !RX.test(saved.code || '') || Date.now() - (saved.at || 0) > 30 * 864e5) return;
+    const code = saved.code;
+
+    // Show the code above the prices, with a copy button.
+    const prices = document.querySelector('#pricing .prices');
+    if (prices && !document.querySelector('.js-partner-note')) {
+      const note = document.createElement('div');
+      note.className = 'js-partner-note';
+      note.setAttribute('role', 'note');
+      note.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin:0 auto 18px;max-width:760px;padding:12px 16px;border-radius:14px;background:var(--brand-soft);color:var(--ink);border:1px solid color-mix(in srgb, var(--brand) 30%, transparent);font-size:15px;text-align:center';
+      const text = document.createElement('span');
+      const b = document.createElement('b');
+      b.textContent = code;
+      b.style.cssText = 'font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.02em';
+      text.append('Your promo code ', b, ' gives 20% off your first month of Pro monthly. Enter it at checkout under “Have a discount code?”.');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn ghost sm';
+      btn.textContent = 'Copy code';
+      btn.addEventListener('click', () => {
+        const done = () => { btn.textContent = 'Copied'; setTimeout(() => (btn.textContent = 'Copy code'), 1800); };
+        if (navigator.clipboard) navigator.clipboard.writeText(code).then(done, () => window.prompt('Copy your code:', code));
+        else window.prompt('Copy your code:', code);
+      });
+      note.append(text, btn);
+      prices.parentNode.insertBefore(note, prices);
+    }
+    all('.js-buy-month').forEach((a) => a.addEventListener('click', () => {
+      ping(code, 'checkout');
+      if (navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {});
+    }));
+  })();
 })();

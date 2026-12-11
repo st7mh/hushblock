@@ -1,114 +1,50 @@
 // Request handling for the partner-webhook function, kept free of Supabase specifics so
 // the same code runs in the local test environment (tests/partners).
 //
-// 1. Check the Standard Webhooks signature with the endpoint secret.
+// 1. Check the Standard Webhooks signature with the endpoint's signing secret.
 // 2. Ignore events that cannot change a partner sale.
-// 3. Re-read the payment (and its subscription) from the Dodo API: attribution, amounts,
-//    refunds and chargebacks are taken from Dodo's own record, not from the webhook body.
-// 4. Hand the snapshot to partners.ingest(), which dedupes by webhook-id and stores it.
+// 3. Re-read the payment / subscription from the Dodo API: attribution, amounts, refunds and
+//    chargebacks are taken from Dodo's own record, not from the webhook body.
+// 4. Hand the snapshot to partners.ingest(), which drops repeated deliveries by webhook-id.
 // A non-2xx answer makes Dodo retry the delivery.
 
 import { verifyWebhook, WebhookVerificationError } from "../_shared/standard-webhooks.ts";
+import { Dodo, DodoError, type Mode } from "../_shared/dodo.ts";
+import { type PaymentSnapshot, type Sql, snapshot, type SubscriptionSnapshot, subSnapshot } from "../_shared/partners.ts";
 
-export type Mode = "test" | "live";
-
-export interface PaymentSnapshot {
-  payment_id: string;
-  business_id: string | null;
-  status: string | null;
-  subscription_id: string | null;
-  customer: { customer_id: string | null };
-  total_amount: number;
-  tax: number;
-  currency: string;
-  created_at: string | null;
-  discount_id: string | null;
-  discounts: { discount_id: string; code?: string | null }[];
-  refunds: { refund_id: string; amount: number | null; status: string | null }[];
-  disputes: { dispute_id: string; amount: string | number | null; dispute_status: string | null }[];
-}
+export type { Mode };
 
 export interface Deps {
-  secret(mode: Mode): string | undefined;
-  apiKey(mode: Mode): string | undefined;
-  apiBase(mode: Mode): string;
+  secret(mode: Mode): Promise<string | undefined> | string | undefined;
+  dodo(mode: Mode): Dodo | null;
   ingest(
     mode: Mode,
     webhookId: string,
     eventType: string,
-    payment: PaymentSnapshot,
-    productId: string | null,
+    payment: PaymentSnapshot | null,
+    subscription: SubscriptionSnapshot | null,
   ): Promise<{ result: string }>;
-  fetch?: typeof fetch;
   nowSeconds?: () => number;
   log?: (...args: unknown[]) => void;
 }
 
 /** partners.ingest() through a postgres.js client (used by index.ts and the tests). */
-// deno-lint-ignore no-explicit-any
-export function pgIngest(sql: any): Deps["ingest"] {
-  return async (mode, webhookId, eventType, payment, productId) => {
+export function pgIngest(sql: Sql): Deps["ingest"] {
+  return async (mode, webhookId, eventType, payment, subscription) => {
     const [row] = await sql`
-      select partners.ingest(${mode}, ${webhookId}, ${eventType}, ${sql.json(payment)}, ${productId}) as r`;
+      select partners.ingest(${mode}, ${webhookId}, ${eventType},
+        ${payment ? sql.json(payment) : null}, ${subscription ? sql.json(subscription) : null}) as r`;
     return row.r as { result: string };
   };
 }
 
-// Events that create a sale or change its refunds / chargebacks.
-const RELEVANT = /^(payment\.succeeded|refund\.(succeeded|failed)|dispute\.[a-z_]+)$/;
+// Events that create a sale, change its refunds / chargebacks, or change a subscription.
+const PAYMENT_EVENTS = /^(payment\.succeeded|refund\.(succeeded|failed)|dispute\.[a-z_]+)$/;
+const SUBSCRIPTION_EVENTS = /^subscription\.[a-z_]+$/;
 const MAX_BODY = 512 * 1024;
 
 function reply(status: number, body: Record<string, unknown>): Response {
   return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
-}
-
-class DodoError extends Error {
-  constructor(public status: number, message: string) {
-    super(message);
-  }
-}
-
-async function dodoGet(deps: Deps, mode: Mode, path: string): Promise<Record<string, unknown>> {
-  const f = deps.fetch ?? fetch;
-  const r = await f(deps.apiBase(mode) + path, { headers: { Authorization: `Bearer ${deps.apiKey(mode)}` } });
-  if (!r.ok) throw new DodoError(r.status, `Dodo GET ${path.split("?")[0]} -> ${r.status}`);
-  return await r.json();
-}
-
-function int(v: unknown): number {
-  const n = typeof v === "number" ? v : Number(v);
-  return Number.isFinite(n) ? Math.trunc(n) : 0;
-}
-
-export function snapshot(p: Record<string, unknown>): PaymentSnapshot {
-  const arr = (v: unknown) => (Array.isArray(v) ? v as Record<string, unknown>[] : []);
-  const customer = (p.customer ?? {}) as Record<string, unknown>;
-  return {
-    payment_id: String(p.payment_id ?? ""),
-    business_id: (p.business_id as string) ?? null,
-    status: (p.status as string) ?? null,
-    subscription_id: (p.subscription_id as string) || null,
-    customer: { customer_id: (customer.customer_id as string) || null },
-    total_amount: int(p.total_amount),
-    tax: int(p.tax ?? 0),
-    currency: String(p.currency ?? ""),
-    created_at: (p.created_at as string) ?? null,
-    discount_id: (p.discount_id as string) || null,
-    discounts: arr(p.discounts).filter((d) => d.discount_id).map((d) => ({
-      discount_id: String(d.discount_id),
-      code: (d.code as string) ?? null,
-    })),
-    refunds: arr(p.refunds).filter((x) => x.refund_id).map((x) => ({
-      refund_id: String(x.refund_id),
-      amount: x.amount === null || x.amount === undefined ? null : int(x.amount),
-      status: (x.status as string) ?? null,
-    })),
-    disputes: arr(p.disputes).filter((x) => x.dispute_id).map((x) => ({
-      dispute_id: String(x.dispute_id),
-      amount: (x.amount as string | number) ?? null,
-      dispute_status: (x.dispute_status as string) ?? null,
-    })),
-  };
 }
 
 export async function handle(req: Request, deps: Deps): Promise<Response> {
@@ -119,8 +55,9 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
   if (env !== null && env !== "test" && env !== "live") return reply(400, { error: "env must be test or live" });
   const mode: Mode = env === "test" ? "test" : "live";
 
-  const secret = deps.secret(mode);
-  if (!secret || !deps.apiKey(mode)) {
+  const secret = await deps.secret(mode);
+  const dodo = deps.dodo(mode);
+  if (!secret || !dodo) {
     log(`partner-webhook: ${mode} is not configured`);
     return reply(503, { error: `${mode} webhook is not configured` });
   }
@@ -145,32 +82,37 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
   const type = String(event.type ?? "");
   const data = (event.data ?? {}) as Record<string, unknown>;
   const paymentId = typeof data.payment_id === "string" ? data.payment_id : "";
-  if (!RELEVANT.test(type) || !paymentId) return reply(200, { result: "ignored", type });
+  const subscriptionId = typeof data.subscription_id === "string" ? data.subscription_id : "";
 
   try {
-    // Confirmed data: Dodo's own payment record (status, discounts, amounts, refunds, disputes).
-    const payment = snapshot(await dodoGet(deps, mode, `/payments/${encodeURIComponent(paymentId)}`));
-    if (payment.payment_id !== paymentId) throw new Error("Dodo returned a different payment");
-    const eventBusiness = typeof event.business_id === "string" ? event.business_id : null;
-    if (eventBusiness && payment.business_id && eventBusiness !== payment.business_id) {
-      log(`partner-webhook: business mismatch for ${paymentId}`);
-      return reply(200, { result: "ignored", reason: "business mismatch" });
+    if (PAYMENT_EVENTS.test(type) && paymentId) {
+      // Confirmed data: Dodo's own payment record (status, discounts, amounts, refunds, disputes).
+      const payment = snapshot(await dodo.get(`/payments/${encodeURIComponent(paymentId)}`));
+      if (payment.payment_id !== paymentId) throw new Error("Dodo returned a different payment");
+      const eventBusiness = typeof event.business_id === "string" ? event.business_id : null;
+      if (eventBusiness && payment.business_id && eventBusiness !== payment.business_id) {
+        log(`partner-webhook: business mismatch for ${paymentId}`);
+        return reply(200, { result: "ignored", reason: "business mismatch" });
+      }
+      const sub = payment.subscription_id
+        ? subSnapshot(await dodo.get(`/subscriptions/${encodeURIComponent(payment.subscription_id)}`))
+        : null;
+      const out = await deps.ingest(mode, webhookId, type, payment, sub);
+      log(`partner-webhook: ${mode} ${type} ${paymentId} -> ${out.result}`);
+      return reply(200, { result: out.result });
     }
-
-    let productId: string | null = null;
-    if (payment.subscription_id) {
-      const sub = await dodoGet(deps, mode, `/subscriptions/${encodeURIComponent(payment.subscription_id)}`);
-      productId = (sub.product_id as string) ?? null;
+    if (SUBSCRIPTION_EVENTS.test(type) && subscriptionId) {
+      const sub = subSnapshot(await dodo.get(`/subscriptions/${encodeURIComponent(subscriptionId)}`));
+      const out = await deps.ingest(mode, webhookId, type, null, sub);
+      log(`partner-webhook: ${mode} ${type} ${subscriptionId} -> ${out.result}`);
+      return reply(200, { result: out.result });
     }
-
-    const out = await deps.ingest(mode, webhookId, type, payment, productId);
-    log(`partner-webhook: ${mode} ${type} ${paymentId} -> ${out.result}`);
-    return reply(200, { result: out.result });
+    return reply(200, { result: "ignored", type });
   } catch (e) {
     if (e instanceof DodoError && e.status === 404) {
-      // Not a payment of this Dodo account/mode: nothing to record, do not retry forever.
-      log(`partner-webhook: payment ${paymentId} not found in ${mode}`);
-      return reply(200, { result: "payment_not_found" });
+      // Not an object of this Dodo account/mode: nothing to record, do not retry forever.
+      log(`partner-webhook: ${paymentId || subscriptionId} not found in ${mode}`);
+      return reply(200, { result: "not_found" });
     }
     log("partner-webhook error", e instanceof Error ? e.message : e);
     return reply(500, { error: "Temporary error, please retry" });

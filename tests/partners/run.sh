@@ -23,6 +23,16 @@ run "$PGBIN/pg_ctl -D $DIR/data -o '-p $PORT -k $DIR -c listen_addresses=127.0.0
 
 PSQL=(psql -h 127.0.0.1 -p "$PORT" -U postgres -v ON_ERROR_STOP=1 -q)
 "${PSQL[@]}" -c "create role anon nologin; create role authenticated nologin; create role service_role nologin;"
+# Stand-in for Supabase Vault (same functions and view names; no encryption locally).
+"${PSQL[@]}" <<'SQL'
+create schema vault;
+create table vault.secrets (id uuid primary key default gen_random_uuid(), name text unique, secret text not null, description text);
+create view vault.decrypted_secrets as select id, name, secret as decrypted_secret, description from vault.secrets;
+create function vault.create_secret(new_secret text, new_name text default null, new_description text default '', new_key_id uuid default null)
+  returns uuid language sql as $$ insert into vault.secrets (name, secret, description) values (new_name, new_secret, new_description) returning id $$;
+create function vault.update_secret(secret_id uuid, new_secret text default null, new_name text default null, new_description text default '', new_key_id uuid default null)
+  returns void language sql as $$ update vault.secrets set secret = coalesce(new_secret, secret), name = coalesce(new_name, name) where id = secret_id $$;
+SQL
 for i in 1 2; do
   "${PSQL[@]}" -1 -f supabase/migrations/20261211220000_partner_promo_codes.sql >/dev/null 2>"$DIR/migrate.err" \
     || { cat "$DIR/migrate.err"; exit 1; }

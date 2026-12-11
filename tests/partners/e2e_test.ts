@@ -1,33 +1,112 @@
 // End-to-end tests of partner promo codes in the local test environment:
-// real Postgres with the migration, the real partner-webhook and partner-report handlers,
-// Standard-Webhooks-signed deliveries, and FakeDodo (fake_dodo.ts) as the Dodo API.
-// Run with tests/partners/run.sh (it starts a throwaway Postgres).
+// real Postgres with the migration, the real partner-admin, partner-webhook and partner-track
+// handlers, Standard-Webhooks-signed deliveries, and FakeDodo (fake_dodo.ts) as the Dodo API.
+// Run with tests/partners/run.sh (it starts a throwaway Postgres with a Vault stand-in).
 
 import postgres from "npm:postgres@3.4.5";
 import { Webhook } from "npm:standardwebhooks@1.0.0";
 import { handle as webhook, pgIngest } from "../../supabase/functions/partner-webhook/handler.ts";
-import { handle as reportHandler, pgReport, toCsv } from "../../supabase/functions/partner-report/handler.ts";
+import { handle as admin, toCsv } from "../../supabase/functions/partner-admin/handler.ts";
+import { handle as track, pgTrack } from "../../supabase/functions/partner-track/handler.ts";
 import { signWebhook, verifyWebhook } from "../../supabase/functions/_shared/standard-webhooks.ts";
-import { discountPayload } from "../../tools/partners/discount-config.mjs";
+import { Dodo } from "../../supabase/functions/_shared/dodo.ts";
+import { webhookSecret } from "../../supabase/functions/_shared/partners.ts";
+import { discountPayload } from "../../supabase/functions/_shared/discount-config.js";
 import { BUSINESS, FakeDodo, MONTHLY, YEARLY } from "./fake_dodo.ts";
 
 const DB = Deno.env.get("PARTNERS_TEST_DB_URL");
 if (!DB) throw new Error("PARTNERS_TEST_DB_URL is not set (use tests/partners/run.sh)");
-const SECRET = "whsec_" + btoa("local-test-signing-secret-32-bytes!!");
 const OWNER = "owner@example.com";
+const SITE = "https://hushblock.app";
+const WEBHOOK_URL = "https://example.supabase.co/functions/v1/partner-webhook?env=test";
 
 const sql = postgres(DB, { prepare: false, max: 4, onnotice: () => {} });
 const dodo = new FakeDodo().start();
 const results: { check: string; ok: boolean; detail: string }[] = [];
+const noEnv = () => undefined;
 
-const deps = {
-  secret: (m: string) => (m === "test" ? SECRET : undefined),
-  apiKey: (m: string) => (m === "test" ? dodo.apiKey : undefined),
-  apiBase: () => dodo.base,
+// ---------------------------------------------------------------- wiring (as in the index.ts files)
+const users: Record<string, { email: string; verified: boolean }> = {
+  tok_owner: { email: OWNER, verified: true },
+  tok_other: { email: "someone@example.com", verified: true },
+  tok_unverified: { email: OWNER, verified: false },
+};
+const adminDeps = {
+  owners: [OWNER],
+  sql,
+  getUser: (t: string) => Promise.resolve(users[t] ?? null),
+  dodo: (m: string) => (m === "test" ? new Dodo(dodo.base, dodo.apiKey) : null),
+  webhookUrl: () => WEBHOOK_URL,
+  siteUrl: SITE,
+  syncEveryMs: 10 * 60_000,
+  log: () => {},
+};
+const webhookDeps = {
+  secret: (m: "test" | "live") => webhookSecret(sql, m, noEnv),
+  dodo: (m: string) => (m === "test" ? new Dodo(dodo.base, dodo.apiKey) : null),
   ingest: pgIngest(sql),
   log: () => {},
 };
 
+async function call(body: Record<string, unknown>, token = "tok_owner") {
+  const res = await admin(new Request("https://x/functions/v1/partner-admin", {
+    method: "POST",
+    headers: { "content-type": "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}) },
+    body: JSON.stringify({ mode: "test", ...body }),
+  }), adminDeps as never);
+  const type = res.headers.get("content-type") ?? "";
+  return { status: res.status, body: type.includes("json") ? await res.json() : await res.text(), headers: res.headers };
+}
+
+async function currentSecret() {
+  const s = await webhookSecret(sql, "test", noEnv);
+  if (!s) throw new Error("webhook secret is not in Vault");
+  return s;
+}
+
+async function deliver(
+  type: string,
+  ids: { payment_id?: string; subscription_id?: string },
+  opts: { id?: string; secret?: string; ts?: number; tamper?: boolean } = {},
+) {
+  const body = JSON.stringify({ business_id: BUSINESS, type, timestamp: new Date().toISOString(), data: { payload_type: type.split(".")[0], ...ids } });
+  const id = opts.id ?? `msg_${crypto.randomUUID()}`;
+  const ts = opts.ts ?? Math.floor(Date.now() / 1000);
+  const sig = await signWebhook(opts.secret ?? await currentSecret(), id, ts, body);
+  const target = ids.payment_id ?? ids.subscription_id ?? "";
+  const res = await webhook(new Request(WEBHOOK_URL, {
+    method: "POST",
+    headers: { "webhook-id": id, "webhook-timestamp": String(ts), "webhook-signature": sig, "content-type": "application/json" },
+    body: opts.tamper ? body.replace(target, target + "x") : body,
+  }), webhookDeps as never);
+  return { status: res.status, body: await res.json(), id };
+}
+const pay = (type: string, payment_id: string, o = {}) => deliver(type, { payment_id }, o);
+
+async function report() {
+  return await sql`select * from partners.report('test')`;
+}
+function row(rows: Record<string, unknown>[], code: string) {
+  const r = rows.find((x) => x.row_type === "code" && x.code === code);
+  if (!r) throw new Error(`no report row for ${code}`);
+  return r;
+}
+function total(rows: Record<string, unknown>[], partner: string) {
+  const r = rows.find((x) => x.row_type === "partner_total" && x.partner === partner);
+  if (!r) throw new Error(`no partner_total row for ${partner}`);
+  return r;
+}
+async function ov() {
+  const [r] = await sql`select partners.overview('test') as o`;
+  return r.o;
+}
+// deno-lint-ignore no-explicit-any
+function code(o: any, c: string) {
+  // deno-lint-ignore no-explicit-any
+  const r = o.codes.find((x: any) => x.code === c);
+  if (!r) throw new Error(`no overview row for ${c}`);
+  return r;
+}
 function assert(cond: unknown, msg: string): asserts cond {
   if (!cond) throw new Error(msg);
 }
@@ -35,47 +114,15 @@ function eq(actual: unknown, expected: unknown, msg: string) {
   const a = JSON.stringify(actual), e = JSON.stringify(expected);
   if (a !== e) throw new Error(`${msg}: expected ${e}, got ${a}`);
 }
-
-async function deliver(
-  type: string,
-  paymentId: string,
-  opts: { id?: string; secret?: string; ts?: number; tamper?: boolean; extra?: Record<string, unknown> } = {},
-) {
-  const body = JSON.stringify({
-    business_id: BUSINESS,
-    type,
-    timestamp: new Date().toISOString(),
-    data: { payload_type: type.split(".")[0], payment_id: paymentId, ...(opts.extra ?? {}) },
-  });
-  const id = opts.id ?? `msg_${crypto.randomUUID()}`;
-  const ts = opts.ts ?? Math.floor(Date.now() / 1000);
-  const sig = await signWebhook(opts.secret ?? SECRET, id, ts, body);
-  const req = new Request("https://example.supabase.co/functions/v1/partner-webhook?env=test", {
-    method: "POST",
-    headers: { "webhook-id": id, "webhook-timestamp": String(ts), "webhook-signature": sig, "content-type": "application/json" },
-    body: opts.tamper ? body.replace(paymentId, paymentId + "x") : body,
-  });
-  const res = await webhook(req, deps as never);
-  return { status: res.status, body: await res.json(), id };
-}
-
-async function report() {
-  return await pgReport(sql)("test");
-}
-function row(rows: Record<string, unknown>[], code: string) {
-  const r = rows.find((x) => x.row_type === "code" && x.code === code);
-  assert(r, `no report row for ${code}`);
-  return r;
-}
-function total(rows: Record<string, unknown>[], partner: string) {
-  const r = rows.find((x) => x.row_type === "partner_total" && x.partner === partner);
-  assert(r, `no partner_total row for ${partner}`);
-  return r;
-}
 const num = (v: unknown) => Number(v);
 async function count(q: string) {
   const [r] = await sql.unsafe(q);
   return Number(Object.values(r)[0]);
+}
+function buy(customer: string, product: string, c?: string, o?: { trial?: boolean }) {
+  const r = dodo.checkout(customer, product, c, o);
+  if ("error" in r) throw new Error(`checkout ${customer} ${c}: ${r.error}`);
+  return r;
 }
 
 Deno.test("partner promo codes — local test environment", async (t) => {
@@ -93,222 +140,258 @@ Deno.test("partner promo codes — local test environment", async (t) => {
     });
   }
 
-  // ---------------------------------------------------------------- setup (= sync script in test mode)
   await sql`update partners.settings set monthly_product_id = ${MONTHLY}, yearly_product_id = ${YEARLY} where mode = 'test'`;
-  const codes = await sql`select code from partners.codes order by code`;
-  for (const { code } of codes) {
-    const p = discountPayload(code, MONTHLY);
-    const d = dodo.createDiscount({
-      code: p.code, amount: p.amount, restricted_to: p.restricted_to,
-      subscription_cycles: p.subscription_cycles, per_customer_usage_limit: p.per_customer_usage_limit,
-    });
-    await sql`update partners.codes set discount_id_test = ${d.discount_id} where code = ${code}`;
-  }
-  await sql`select partners.assign_code('HB-P007-20', 'Test Blogger', 3000, false, 'blogger@example.com')`;
 
-  // ---------------------------------------------------------------- 1. registry
-  await check("1. Ровно 50 уникальных кодов, повторное заполнение без дублей", async () => {
+  // ---------------------------------------------------------------- registry
+  await check("1. Реестр: ровно 50 стартовых кодов, повторное заполнение без дублей", async () => {
     eq(await count("select count(*) from partners.codes"), 50, "codes");
     eq(await count("select count(distinct code) from partners.codes"), 50, "distinct codes");
-    const reserved = await sql`select c.code, p.name from partners.codes c join partners.partners p on p.id = c.partner_id where c.status = 'reserved' order by c.code`;
+    const reserved = await sql`select c.code from partners.codes c where c.status = 'reserved' order by c.code`;
     eq(reserved.map((r) => r.code), ["HB-AAKASH-20", "HB-DAPHNE-20", "HB-KYLE-20", "HB-LILACH-20", "HB-ROHAN-20", "HB-TIAGO-20"], "reserved codes");
-    const free = await sql`select code from partners.codes where code ~ '^HB-P[0-9]{3}-20$' order by code`;
-    eq(free.length, 44, "HB-P007..HB-P050");
-    eq([free[0].code, free[43].code], ["HB-P007-20", "HB-P050-20"], "range ends");
+    const free = await sql`select code from partners.codes where status = 'free' order by code`;
+    eq([free.length, free[0].code, free[43].code], [44, "HB-P007-20", "HB-P050-20"], "free pool");
     const [{ seed_codes }] = await sql`select partners.seed_codes()`;
-    eq(seed_codes, 50, "seed again returns 50");
-    eq(await count("select count(*) from partners.codes"), 50, "still 50 after re-seed");
-    eq(await count("select count(*) from partners.partners where name in ('Lilach','Kyle','Daphne','Tiago','Aakash','Rohan')"), 6, "6 reserved partners, no duplicates");
+    eq([seed_codes, await count("select count(*) from partners.codes")], [50, 50], "seed again");
     const json = JSON.parse(await Deno.readTextFile(new URL("../../tools/partners/codes.json", import.meta.url)));
-    eq(json.length, 50, "codes.json has 50 codes");
-    eq(new Set(json.map((c: { code: string }) => c.code)).size, 50, "codes.json unique");
-    eq(json.map((c: { code: string }) => c.code).sort(), codes.map((c) => c.code).sort(), "codes.json = registry");
-    for (const c of json) assert(c.code.length <= 16, `${c.code} fits Dodo's 16 chars`);
-    return "50 кодов: 6 зарезервированных + HB-P007-20…HB-P050-20; seed_codes() повторно → 50";
+    eq(json.map((c: { code: string }) => c.code).sort(), (await sql`select code from partners.codes`).map((c) => c.code).sort(), "codes.json = registry");
+    return "50 кодов (6 зарезервированных + HB-P007-20…HB-P050-20); seed_codes() ещё раз → 50, дублей нет";
   });
 
-  await check("2. Настройки скидки в Dodo: 20%, только Monthly, 1 цикл, 1 раз на покупателя", () => {
+  await check("2. Скидка в Dodo: 20%, только Monthly, только 1-й месяц, 1 раз на покупателя", () => {
     const p = discountPayload("HB-KYLE-20", MONTHLY);
     eq([p.type, p.amount, p.restricted_to, p.subscription_cycles, p.per_customer_usage_limit, p.usage_limit],
       ["percentage", 2000, [MONTHLY], 1, 1, null], "discount payload");
-    return Promise.resolve("type=percentage amount=2000 restricted_to=[Monthly] subscription_cycles=1 per_customer_usage_limit=1");
+    return Promise.resolve("percentage 2000, restricted_to=[Monthly], subscription_cycles=1, per_customer_usage_limit=1");
   });
 
-  // ---------------------------------------------------------------- 2. first month discounted, renewal full price
+  // ---------------------------------------------------------------- admin access + first connect
+  await check("3. Админка закрыта: без входа 401, чужой и неподтверждённый — 403", async () => {
+    eq([(await call({}, "")).status, (await call({}, "tok_other")).status, (await call({}, "tok_unverified")).status], [401, 403, 403], "statuses");
+    const get = await admin(new Request("https://x/functions/v1/partner-admin", { headers: { authorization: "Bearer tok_owner" } }), adminDeps as never);
+    eq(get.status, 405, "GET not allowed");
+    return "401 / 403 / 403; только POST";
+  });
+
+  await check("4. Первое открытие админки само подключает Dodo: вебхук + коды в работе", async () => {
+    const r = await call({ action: "overview" });
+    eq(r.status, 200, "overview");
+    eq(r.body.connect.errors, [], "no errors");
+    eq(r.body.connect.webhook, "created", "webhook created");
+    eq(dodo.webhooks.length, 1, "one webhook in Dodo");
+    eq(dodo.webhooks[0].url, WEBHOOK_URL, "webhook url");
+    assert(dodo.webhooks[0].filter_types.includes("payment.succeeded") && dodo.webhooks[0].filter_types.includes("refund.succeeded"), "filter types");
+    eq(await currentSecret(), dodo.webhookSecrets.get(dodo.webhooks[0].id), "secret stored in Vault");
+    eq(r.body.connect.activated.sort(), ["HB-AAKASH-20", "HB-DAPHNE-20", "HB-KYLE-20", "HB-LILACH-20", "HB-ROHAN-20", "HB-TIAGO-20"], "reserved codes created in Dodo");
+    for (const c of r.body.connect.activated) {
+      const d = dodo.discounts.get(c)!;
+      eq([d.type, d.amount, d.restricted_to, d.subscription_cycles, d.per_customer_usage_limit], ["percentage", 2000, [MONTHLY], 1, 1], `${c} settings`);
+    }
+    eq(dodo.discounts.has("HB-P007-20"), false, "free codes stay out of Dodo");
+    eq([r.body.codes.length, r.body.free_codes, r.body.next_free_code], [50, 44, "HB-P007-20"], "overview");
+    const again = await call({ action: "overview" });
+    eq([again.body.connect.webhook, again.body.connect.activated, dodo.webhooks.length, dodo.discounts.size], ["ok", [], 1, 6], "second open changes nothing");
+    assert(!JSON.stringify(again.body).includes(await currentSecret()), "secret never sent to the browser");
+    return "вебхук создан через API, ключ подписи — в Vault (в браузер не уходит); 6 зарезервированных кодов созданы в Dodo; свободные — нет; повторное открытие ничего не дублирует";
+  });
+
+  await check("5. Добавление промокода: следующий свободный и свой код, сразу в Dodo", async () => {
+    const a = await call({ action: "add_code", partner: "Test Blogger", contact: "blogger@example.com", rate_percent: 30 });
+    eq([a.status, a.body.code, a.body.active_in_dodo, a.body.link], [200, "HB-P007-20", true, `${SITE}/?code=HB-P007-20`], "next free");
+    const b = await call({ action: "add_code", partner: "Anna", code: " hb-anna-20 ", rate_percent: "25", agreed: true });
+    eq([b.status, b.body.code, b.body.active_in_dodo], [200, "HB-ANNA-20", true], "custom");
+    eq([dodo.discounts.get("HB-ANNA-20")!.amount, dodo.discounts.get("HB-ANNA-20")!.restricted_to], [2000, [MONTHLY]], "custom code settings in Dodo");
+    const bad = await call({ action: "add_code", partner: "X", code: "ANNA" });
+    eq(bad.status, 400, "bad format");
+    assert(String(bad.body.error).includes("HB-ИМЯ-20"), "readable error");
+    const taken = await call({ action: "add_code", partner: "Someone", code: "HB-KYLE-20" });
+    eq(taken.status, 400, "taken");
+    assert(String(taken.body.error).includes("Kyle"), "says who owns it");
+    const noName = await call({ action: "add_code", partner: "  " });
+    eq(noName.status, 400, "name required");
+    const o = await ov();
+    eq([code(o, "HB-P007-20").partner, code(o, "HB-P007-20").status, code(o, "HB-ANNA-20").rate_bps, o.free_codes], ["Test Blogger", "assigned", 2500, 43], "overview");
+    return "HB-P007-20 → Test Blogger, свой HB-ANNA-20 (25%) — оба сразу созданы в Dodo; неверный формат, чужой код и пустое имя отклоняются понятным текстом";
+  });
+
+  // ---------------------------------------------------------------- partner links
+  await check("6. Переходы по партнёрской ссылке и нажатия «купить» считаются по коду", async () => {
+    const send = (body: unknown, origin = SITE) => track(new Request("https://x/functions/v1/partner-track", {
+      method: "POST", headers: { origin, "content-type": "application/json" }, body: JSON.stringify(body),
+    }), { track: pgTrack(sql) });
+    const r1 = await send({ code: "hb-kyle-20", event: "visit" });
+    await send({ code: "HB-KYLE-20", event: "visit" });
+    await send({ code: "HB-KYLE-20", event: "checkout" });
+    await send({ code: "HB-P009-20", event: "visit" });                   // free code: not counted
+    await send({ code: "HB-KYLE-20", event: "visit" }, "https://evil.example"); // other site: not counted
+    await send({ code: "<script>", event: "visit" });
+    eq(r1.status, 204, "no content");
+    const k = code(await ov(), "HB-KYLE-20");
+    eq([k.visits, k.checkouts, k.visits_30d], [2, 1, 2], "Kyle counters");
+    eq(await count("select count(*) from partners.visits where code = 'HB-P009-20'"), 0, "free code");
+    return "2 перехода и 1 нажатие у HB-KYLE-20; свободные коды, чужие сайты и мусор не считаются; хранится только код и день";
+  });
+
+  // ---------------------------------------------------------------- sales through webhooks
   let kyleSubA = "", kylePayA = "";
-  await check("3. Скидка на первый платёж и обычная цена при продлении", async () => {
-    const c = dodo.checkout("cus_A", MONTHLY, "HB-KYLE-20");
-    assert(!("error" in c), "checkout failed");
+  await check("7. Скидка на первый платёж, обычная цена при продлении", async () => {
+    const c = buy("cus_A", MONTHLY, "HB-KYLE-20");
     kyleSubA = c.subscription_id;
     kylePayA = c.payment.payment_id;
     eq(c.payment.total_amount, 399, "first month price (4.99 − 20%)");
-    const r1 = await deliver("payment.succeeded", kylePayA);
-    eq([r1.status, r1.body.result], [200, "first"], "first payment webhook");
+    eq((await pay("payment.succeeded", kylePayA)).body.result, "first", "first payment");
     const ren = dodo.renew(kyleSubA);
-    eq(ren.total_amount, 499, "renewal price");
-    eq(ren.discounts, null, "no discount on renewal");
-    const r2 = await deliver("payment.succeeded", ren.payment_id);
-    eq([r2.status, r2.body.result], [200, "renewal"], "renewal webhook");
+    eq([ren.total_amount, ren.discounts], [499, null], "renewal at full price");
+    eq((await pay("payment.succeeded", ren.payment_id)).body.result, "renewal", "renewal");
     const k = row(await report(), "HB-KYLE-20");
     eq([k.first_paid_subscriptions, num(k.payments_total), num(k.taxes), num(k.commission_base), num(k.commission), k.renewals, num(k.renewals_total)],
       [1, 3.99, 0.69, 3.3, 0.99, 1, 4.99], "Kyle row");
-    return "1-й месяц €3.99 (−20%), продление €4.99; комиссия 30% × (3.99 − НДС 0.69) = €0.99; продление показано отдельно, без начисления";
+    return "1-й месяц €3.99, продление €4.99; комиссия 30% × (3.99 − НДС 0.69) = €0.99; продление отдельно, без начисления";
   });
 
-  // ---------------------------------------------------------------- 3. yearly
-  await check("4. Годовой план без скидки", async () => {
+  await check("8. Годовой план без скидки", async () => {
     const c = dodo.checkout("cus_Y", YEARLY, "HB-KYLE-20");
     eq("error" in c ? c.error : "accepted", "not_applicable", "code on Yearly");
-    const plain = dodo.checkout("cus_Y", YEARLY);
-    assert(!("error" in plain), "yearly checkout");
+    const plain = buy("cus_Y", YEARLY);
     eq(plain.payment.total_amount, 2999, "yearly full price");
-    const r = await deliver("payment.succeeded", plain.payment.payment_id);
-    eq(r.body.result, "not_partner", "yearly without code is not a partner sale");
-    // Even if a Yearly payment ever carried a partner discount, no commission.
+    eq((await pay("payment.succeeded", plain.payment.payment_id)).body.result, "not_partner", "yearly without code");
     const d = dodo.discounts.get("HB-LILACH-20")!;
     const saved = d.restricted_to;
     d.restricted_to = [];
-    const forced = dodo.checkout("cus_Y2", YEARLY, "HB-LILACH-20");
+    const forced = buy("cus_Y2", YEARLY, "HB-LILACH-20");
     d.restricted_to = saved;
-    assert(!("error" in forced), "forced");
-    const r2 = await deliver("payment.succeeded", forced.payment.payment_id);
-    eq(r2.body.result, "not_eligible", "yearly with a partner discount");
-    const [p] = await sql`select reason from partners.payments where payment_id = ${forced.payment.payment_id}`;
-    eq(p.reason, "product", "reason");
+    eq((await pay("payment.succeeded", forced.payment.payment_id)).body.result, "not_eligible", "yearly with a partner discount");
     eq(num(row(await report(), "HB-LILACH-20").commission), 0, "no commission for Yearly");
-    return "Dodo не принимает код на Yearly (restricted_to); годовой платёж с кодом учитывается как not_eligible, комиссия 0";
+    return "Dodo не принимает код на Yearly; если годовой платёж всё же придёт со скидкой — not_eligible, комиссия 0";
   });
 
-  // ---------------------------------------------------------------- 4. reuse
-  await check("5. Повторное использование: тот же покупатель — нет, разные — да", async () => {
+  await check("9. Повторное использование: тот же покупатель — нет, разные — да", async () => {
     const again = dodo.checkout("cus_A", MONTHLY, "HB-KYLE-20");
-    eq("error" in again ? again.error : "accepted", "usage_limit", "same buyer second time");
+    eq("error" in again ? again.error : "accepted", "usage_limit", "same buyer");
     for (const cus of ["cus_B", "cus_C"]) {
-      const c = dodo.checkout(cus, MONTHLY, "HB-KYLE-20");
-      assert(!("error" in c), `${cus} checkout`);
+      const c = buy(cus, MONTHLY, "HB-KYLE-20");
       eq(c.payment.total_amount, 399, `${cus} price`);
-      const r = await deliver("payment.succeeded", c.payment.payment_id);
-      eq(r.body.result, "first", `${cus} first`);
+      eq((await pay("payment.succeeded", c.payment.payment_id)).body.result, "first", `${cus} first`);
     }
-    // If Dodo ever let the same buyer through twice, the ledger still pays commission once.
-    const d = dodo.discounts.get("HB-KYLE-20")!;
-    d.uses.set("cus_A", 0);
-    const twice = dodo.checkout("cus_A", MONTHLY, "HB-KYLE-20");
-    assert(!("error" in twice), "forced repeat");
-    const r = await deliver("payment.succeeded", twice.payment.payment_id);
-    eq(r.body.result, "not_eligible", "repeat buyer");
+    dodo.discounts.get("HB-KYLE-20")!.uses.set("cus_A", 0);
+    const twice = buy("cus_A", MONTHLY, "HB-KYLE-20");
+    eq((await pay("payment.succeeded", twice.payment.payment_id)).body.result, "not_eligible", "repeat buyer");
     const k = row(await report(), "HB-KYLE-20");
     eq([k.first_paid_subscriptions, num(k.commission)], [3, 2.97], "Kyle after B and C");
-    return "cus_A второй раз: Dodo отклоняет (per_customer_usage_limit=1), а в учёте — not_eligible; cus_B и cus_C: по €3.99, у Kyle 3 первые подписки";
+    return "тот же покупатель: Dodo отклоняет (лимит 1), учёт — not_eligible; cus_B и cus_C — по €3.99, у Kyle 3 покупателя";
   });
 
-  // ---------------------------------------------------------------- 5. attribution
   let blogPay = "", daphnePay = "";
-  await check("6. Правильная привязка к блогеру по discount_id", async () => {
-    const e = dodo.checkout("cus_E", MONTHLY, "HB-P007-20");
-    assert(!("error" in e), "E");
-    blogPay = e.payment.payment_id;
-    eq((await deliver("payment.succeeded", blogPay)).body.result, "first", "E");
-    const f = dodo.checkout("cus_F", MONTHLY, "HB-DAPHNE-20");
-    assert(!("error" in f), "F");
-    daphnePay = f.payment.payment_id;
-    eq((await deliver("payment.succeeded", daphnePay)).body.result, "first", "F");
-    const none = dodo.checkout("cus_N", MONTHLY);
-    assert(!("error" in none), "N");
-    eq((await deliver("payment.succeeded", none.payment.payment_id)).body.result, "not_partner", "no code");
-    const rows = await sql`select p.payment_id, p.code, pa.name from partners.payments p join partners.partners pa on pa.id = p.partner_id where p.payment_id in ${sql([blogPay, daphnePay])}`;
-    const by = Object.fromEntries(rows.map((r) => [r.payment_id, `${r.code}→${r.name}`]));
-    eq([by[blogPay], by[daphnePay]], ["HB-P007-20→Test Blogger", "HB-DAPHNE-20→Daphne"], "attribution");
-    const rep = await report();
-    eq(row(rep, "HB-P007-20").partner, "Test Blogger", "report partner");
-    eq(row(rep, "HB-DAPHNE-20").partner, "Daphne", "report partner");
-    return "HB-P007-20 → Test Blogger, HB-DAPHNE-20 → Daphne; оплата без кода в учёт не попадает";
+  await check("10. Привязка продажи к блогеру по discount_id", async () => {
+    blogPay = buy("cus_E", MONTHLY, "HB-P007-20").payment.payment_id;
+    eq((await pay("payment.succeeded", blogPay)).body.result, "first", "E");
+    daphnePay = buy("cus_F", MONTHLY, "HB-DAPHNE-20").payment.payment_id;
+    eq((await pay("payment.succeeded", daphnePay)).body.result, "first", "F");
+    const anna = buy("cus_H", MONTHLY, "HB-ANNA-20").payment.payment_id;
+    eq((await pay("payment.succeeded", anna)).body.result, "first", "H");
+    eq((await pay("payment.succeeded", buy("cus_N", MONTHLY).payment.payment_id)).body.result, "not_partner", "no code");
+    const rows = await sql`select p.code, pa.name from partners.payments p join partners.partners pa on pa.id = p.partner_id where p.payment_id in ${sql([blogPay, daphnePay, anna])} order by p.code`;
+    eq(rows.map((r) => `${r.code}→${r.name}`), ["HB-ANNA-20→Anna", "HB-DAPHNE-20→Daphne", "HB-P007-20→Test Blogger"], "attribution");
+    eq(num(row(await report(), "HB-ANNA-20").commission), 0.83, "Anna 25%: 3.30 × 25% = 0.825 → 0.83");
+    return "HB-P007-20 → Test Blogger, HB-DAPHNE-20 → Daphne, HB-ANNA-20 → Anna (25% → €0.83); без кода в учёт не попадает";
   });
 
-  // ---------------------------------------------------------------- 6. duplicate delivery
-  await check("7. Повторная доставка уведомления не создаёт второго начисления", async () => {
-    const first = dodo.checkout("cus_G", MONTHLY, "HB-ROHAN-20");
-    assert(!("error" in first), "G");
+  await check("11. Повторная доставка уведомления не создаёт второго начисления", async () => {
+    const first = buy("cus_G", MONTHLY, "HB-ROHAN-20");
     const id = `msg_dup_${crypto.randomUUID()}`;
-    const a = await deliver("payment.succeeded", first.payment.payment_id, { id });
-    const b = await deliver("payment.succeeded", first.payment.payment_id, { id });
-    const c = await deliver("payment.succeeded", first.payment.payment_id); // same event, new webhook-id
-    const parallel = await Promise.all([1, 2, 3].map(() => deliver("payment.succeeded", first.payment.payment_id, { id: `${id}-p` })));
+    const a = await pay("payment.succeeded", first.payment.payment_id, { id });
+    const b = await pay("payment.succeeded", first.payment.payment_id, { id });
+    const c = await pay("payment.succeeded", first.payment.payment_id);
+    const parallel = await Promise.all([1, 2, 3].map(() => pay("payment.succeeded", first.payment.payment_id, { id: `${id}-p` })));
     eq([a.body.result, b.body.result, c.body.result], ["first", "duplicate", "updated"], "results");
     eq(parallel.map((p) => p.body.result).sort(), ["duplicate", "duplicate", "updated"], "3 parallel deliveries");
     eq(await count(`select count(*) from partners.payments where payment_id = '${first.payment.payment_id}'`), 1, "one row");
     const r = row(await report(), "HB-ROHAN-20");
     eq([r.first_paid_subscriptions, num(r.commission)], [1, 0.99], "Rohan once");
-    return "тот же webhook-id → duplicate; новый webhook-id того же платежа → updated; 3 параллельные доставки → одна запись; комиссия €0.99 один раз";
+    return "тот же webhook-id → duplicate; новый id того же платежа → updated; 3 параллельные доставки → одна запись";
   });
 
-  // ---------------------------------------------------------------- 7. refunds
-  await check("8. Частичный возврат пересчитывает комиссию, полный — обнуляет", async () => {
-    const ref1 = dodo.refund(daphnePay, 200);
-    const r1 = await deliver("refund.succeeded", daphnePay, { extra: { refund_id: ref1.refund_id } });
-    eq(r1.body.result, "updated", "partial refund webhook");
+  await check("12. Частичный возврат пересчитывает комиссию, полный — обнуляет", async () => {
+    dodo.refund(daphnePay, 200);
+    eq((await pay("refund.succeeded", daphnePay)).body.result, "updated", "partial refund webhook");
     let d = row(await report(), "HB-DAPHNE-20");
-    // base = (3.99 − 0.69) × (3.99 − 2.00) / 3.99 = 1.65; 30% = 0.495 → 0.50
     eq([num(d.refunds_and_chargebacks), num(d.commission_base), num(d.commission)], [2, 1.65, 0.5], "after partial");
-    const again = await deliver("refund.succeeded", daphnePay, { extra: { refund_id: ref1.refund_id } });
-    eq(again.body.result, "updated", "same refund again");
+    await pay("refund.succeeded", daphnePay);
+    eq(num(row(await report(), "HB-DAPHNE-20").refunds_and_chargebacks), 2, "same refund counted once");
+    dodo.refund(daphnePay, 199);
+    await pay("refund.succeeded", daphnePay);
     d = row(await report(), "HB-DAPHNE-20");
-    eq(num(d.refunds_and_chargebacks), 2, "refund counted once");
-    const ref2 = dodo.refund(daphnePay, 199);
-    await deliver("refund.succeeded", daphnePay, { extra: { refund_id: ref2.refund_id } });
-    d = row(await report(), "HB-DAPHNE-20");
-    eq([num(d.refunds_and_chargebacks), num(d.commission_base), num(d.commission), d.first_paid_subscriptions], [3.99, 0, 0, 1], "after full");
-    return "возврат €2.00 из €3.99 → база €1.65, комиссия €0.50; повтор того же возврата не удваивает; полный возврат → комиссия €0";
+    eq([num(d.refunds_and_chargebacks), num(d.commission_base), num(d.commission)], [3.99, 0, 0], "after full");
+    return "возврат €2.00 из €3.99 → база €1.65, комиссия €0.50; повтор не удваивает; полный возврат → €0";
   });
 
-  await check("9. Чарджбэк (dispute lost) тоже вычитается", async () => {
-    await deliver("dispute.opened", blogPay, { extra: { dispute_id: dodo.dispute(blogPay, "dispute_opened", "3.99").dispute_id } });
+  await check("13. Чарджбэк (проигранный спор) тоже вычитается", async () => {
+    dodo.dispute(blogPay, "dispute_opened", "3.99");
+    await pay("dispute.opened", blogPay);
     eq(num(row(await report(), "HB-P007-20").commission), 0.99, "open dispute does not reduce yet");
     dodo.dispute(blogPay, "dispute_lost", "3.99");
-    await deliver("dispute.lost", blogPay);
+    await pay("dispute.lost", blogPay);
     const b = row(await report(), "HB-P007-20");
     eq([num(b.refunds_and_chargebacks), num(b.commission)], [3.99, 0], "after lost dispute");
-    return "открытый спор не уменьшает комиссию; проигранный спор → комиссия €0";
+    return "открытый спор не уменьшает; проигранный → комиссия €0";
   });
 
-  // ---------------------------------------------------------------- 8. payouts and later corrections
-  await check("10. Выплата отмечена → возврат после неё виден корректировкой в следующем отчёте", async () => {
+  await check("14. Выплата через админку → возврат после неё виден корректировкой", async () => {
     let k = total(await report(), "Kyle");
-    eq([num(k.commission), num(k.to_pay), k.commission_status], [2.97, 2.97, "preliminary"], "Kyle before payout");
-    await sql`select partners.record_payout('Kyle', '2026-12-31', 2.97, 'EUR', 'December', 'test')`;
+    eq([num(k.commission), num(k.to_pay), k.commission_status], [2.97, 2.97, "preliminary"], "before payout");
+    const p = await call({ action: "payout", partner: "Kyle", paid_on: "2026-12-31", amount: "2,97", currency: "eur", note: "December" });
+    eq(p.status, 200, "payout saved");
+    eq((await call({ action: "payout", partner: "Kyle", paid_on: "31.12.2026", amount: 1, currency: "EUR" })).status, 400, "bad date");
+    eq((await call({ action: "payout", partner: "Nobody", paid_on: "2026-12-31", amount: 1, currency: "EUR" })).status, 400, "unknown partner");
     k = total(await report(), "Kyle");
-    eq([num(k.paid_out), num(k.to_pay), num(k.adjustment_after_last_payout)], [2.97, 0, 0], "after payout");
+    eq([num(k.paid_out), num(k.to_pay)], [2.97, 0], "after payout");
     await new Promise((r) => setTimeout(r, 20));
     dodo.refund(kylePayA, 399);
-    await deliver("refund.succeeded", kylePayA);
+    await pay("refund.succeeded", kylePayA);
     k = total(await report(), "Kyle");
     eq([num(k.commission), num(k.paid_out), num(k.adjustment_after_last_payout), num(k.to_pay), k.last_payout_on],
       [1.98, 2.97, -0.99, -0.99, "2026-12-31"], "after refund");
-    return "выплачено €2.97; затем полный возврат одной продажи → корректировка −€0.99, к выплате −€0.99 (зачтётся в следующей выплате)";
+    return "выплата €2,97 отмечена; потом полный возврат → корректировка −€0.99, к выплате −€0.99";
   });
 
-  // ---------------------------------------------------------------- trials
-  await check("11. Пробный период: скидка идёт на первый оплаченный месяц", async () => {
-    // In Hushblock the 7-day trial is in the app (no card): the first Dodo payment is the
-    // first paid month — covered by check 3. If a Dodo-side trial were added, the 0 payment
-    // must not take the commission, the first paid one must.
-    const c = dodo.checkout("cus_T", MONTHLY, "HB-TIAGO-20", { trial: true });
-    assert(!("error" in c), "trial checkout");
-    eq(c.payment.total_amount, 0, "trial charge");
-    eq((await deliver("payment.succeeded", c.payment.payment_id)).body.result, "trial", "0 payment");
+  await check("15. Пробный период в Dodo (если появится): комиссия — с первого оплаченного месяца", async () => {
+    const c = buy("cus_T", MONTHLY, "HB-TIAGO-20", { trial: true });
+    eq((await pay("payment.succeeded", c.payment.payment_id)).body.result, "trial", "0 payment");
     const paid = dodo.renew(c.subscription_id);
-    eq(paid.total_amount, 399, "first paid month discounted");
-    eq((await deliver("payment.succeeded", paid.payment_id)).body.result, "first", "first paid");
+    eq([paid.total_amount, (await pay("payment.succeeded", paid.payment_id)).body.result], [399, "first"], "first paid");
     const next = dodo.renew(c.subscription_id);
-    eq(next.total_amount, 499, "then full price");
-    eq((await deliver("payment.succeeded", next.payment_id)).body.result, "renewal", "renewal");
+    eq([next.total_amount, (await pay("payment.succeeded", next.payment_id)).body.result], [499, "renewal"], "then full price");
     const t2 = row(await report(), "HB-TIAGO-20");
     eq([t2.first_paid_subscriptions, num(t2.commission), t2.renewals], [1, 0.99, 1], "Tiago");
-    return "платёж €0 → trial (без комиссии); первый оплаченный месяц €3.99 → first, комиссия €0.99; дальше €4.99 → продление";
+    return "платёж €0 → trial; первый оплаченный месяц €3.99 → комиссия €0.99; дальше €4.99";
   });
 
-  // ---------------------------------------------------------------- guards
-  await check("12. Использованный код нельзя передать другому партнёру", async () => {
+  // ---------------------------------------------------------------- sync without webhooks + subscriptions
+  await check("16. Синхронизация с Dodo без вебхуков: покупки, продления, отмены", async () => {
+    const s1 = buy("cus_S1", MONTHLY, "HB-AAKASH-20");                  // no webhook delivered
+    const s2 = buy("cus_S2", MONTHLY, "HB-ANNA-20");
+    const ren = dodo.renew(s1.subscription_id);
+    buy("cus_S3", MONTHLY);                                               // ordinary purchase
+    const r = await call({ action: "sync" });
+    eq(r.status, 200, "sync");
+    assert(r.body.sync_result.ok, `sync ok: ${r.body.sync_result.error}`);
+    eq([r.body.sync_result.recorded.first, r.body.sync_result.recorded.renewal], [2, 1], "recorded by sync");
+    eq([code(r.body, "HB-AAKASH-20").buyers, code(r.body, "HB-AAKASH-20").renewals, code(r.body, "HB-ANNA-20").buyers], [1, 1, 2], "counts");
+    const again = await call({ action: "sync" });
+    eq(again.body.sync_result.recorded.first ?? 0, 0, "second sync records nothing new");
+    eq(await count(`select count(*) from partners.payments where payment_id = '${ren.payment_id}'`), 1, "renewal once");
+    // Cancellation: via webhook, and via sync for an older status.
+    eq(code(r.body, "HB-ANNA-20").active_subscriptions, 2, "Anna active before");
+    dodo.cancel(s2.subscription_id);
+    eq((await deliver("subscription.cancelled", { subscription_id: s2.subscription_id })).body.result, "updated", "cancel webhook");
+    dodo.cancel(s1.subscription_id);
+    await sql`update partners.subscriptions set checked_at = now() - interval '7 hours' where subscription_id = ${s1.subscription_id}`;
+    const r3 = await call({ action: "sync" });
+    eq([code(r3.body, "HB-ANNA-20").active_subscriptions, code(r3.body, "HB-ANNA-20").ended_subscriptions, code(r3.body, "HB-AAKASH-20").active_subscriptions], [1, 1, 0], "after cancellations");
+    eq(code(r3.body, "HB-KYLE-20").dodo_times_used, 4, "times used from Dodo (A, B, C, A again)");
+    return "без вебхуков синхронизация нашла 2 покупки и продление; повторный запуск ничего не дублирует; отмена подписки видна (активные 2 → 1); счётчик использований взят из Dodo";
+  });
+
+  await check("17. Использованный код нельзя передать другому партнёру", async () => {
     const errors: string[] = [];
     for (const q of [
       () => sql`select partners.assign_code('HB-KYLE-20', 'Someone Else')`,
@@ -320,91 +403,56 @@ Deno.test("partner promo codes — local test environment", async (t) => {
         await q();
         errors.push("allowed");
       } catch (e) {
-        errors.push((e as Error).message.split(" ").slice(0, 4).join(" "));
+        errors.push((e as Error).message);
       }
     }
     assert(!errors.includes("allowed"), `a change went through: ${errors}`);
-    // A free code used before anyone had it cannot be handed out later.
-    const u = dodo.checkout("cus_U", MONTHLY, "HB-P050-20");
-    assert(!("error" in u), "U");
-    eq((await deliver("payment.succeeded", u.payment.payment_id)).body.result, "first", "unassigned code sale");
-    let blocked = false;
-    try {
-      await sql`select partners.assign_code('HB-P050-20', 'Late Blogger')`;
-    } catch {
-      blocked = true;
-    }
-    assert(blocked, "assigning a used free code must fail");
-    eq(row(await report(), "HB-P050-20").commission_status, "no partner", "unassigned sale has no commission");
-    // An unused free code can be given to a blogger.
-    await sql`select partners.assign_code('HB-P008-20', 'New Blogger')`;
-    const [c] = await sql`select c.status, p.name from partners.codes c join partners.partners p on p.id = c.partner_id where code = 'HB-P008-20'`;
-    eq([c.status, c.name], ["assigned", "New Blogger"], "free code assigned");
-    return "переназначение, освобождение, прямой UPDATE и удаление использованного кода блокируются; свободный HB-P008-20 назначается";
+    return "переназначение, освобождение, прямой UPDATE и удаление использованного кода — запрещены";
   });
 
-  await check("13. Ставка: предварительная, пока не согласована", async () => {
+  await check("18. Ставка: предварительная, пока не согласована (меняется из админки)", async () => {
     eq(row(await report(), "HB-P007-20").commission_status, "preliminary", "before");
-    await sql`select partners.set_rate('HB-P007-20', 3000, true)`;
+    eq((await call({ action: "set_rate", code: "HB-P007-20", rate_percent: 30, agreed: true })).status, 200, "set_rate");
     const r = row(await report(), "HB-P007-20");
     eq([r.rate_status, r.commission_status, num(r.rate_percent)], ["agreed", "final", 30], "after agreeing");
-    return "до согласования — preliminary; после set_rate(…, true) — final";
+    eq((await call({ action: "set_rate", code: "HB-P007-20", rate_percent: 150, agreed: true })).status, 400, "rate > 100%");
+    return "preliminary → final после «Ставка согласована»; ставка больше 100% отклоняется";
   });
 
-  // ---------------------------------------------------------------- webhook security
-  await check("14. Подпись: чужой секрет, подмена тела и старое время — отклоняются", async () => {
-    const c = dodo.checkout("cus_S", MONTHLY, "HB-AAKASH-20");
-    assert(!("error" in c), "S");
+  // ---------------------------------------------------------------- security
+  await check("19. Подпись уведомлений: чужой ключ, подмена тела, старое время — отклоняются", async () => {
+    const c = buy("cus_X", MONTHLY, "HB-AAKASH-20");
     const before = await count("select count(*) from partners.webhook_events");
-    const bad = await deliver("payment.succeeded", c.payment.payment_id, { secret: "whsec_" + btoa("another-secret-another-secret-12") });
-    const tampered = await deliver("payment.succeeded", c.payment.payment_id, { tamper: true });
-    const stale = await deliver("payment.succeeded", c.payment.payment_id, { ts: Math.floor(Date.now() / 1000) - 3600 });
+    const bad = await pay("payment.succeeded", c.payment.payment_id, { secret: "whsec_" + btoa("another-secret-another-secret-12") });
+    const tampered = await pay("payment.succeeded", c.payment.payment_id, { tamper: true });
+    const stale = await pay("payment.succeeded", c.payment.payment_id, { ts: Math.floor(Date.now() / 1000) - 3600 });
     eq([bad.status, tampered.status, stale.status], [401, 401, 401], "rejected");
     eq(await count("select count(*) from partners.webhook_events"), before, "nothing stored");
-    // Compatible with the reference Standard Webhooks library.
-    const wh = new Webhook(SECRET);
+    const wh = new Webhook(await currentSecret());
     const ts = new Date();
     const body = JSON.stringify({ type: "payment.succeeded", data: { payment_id: "pay_x" } });
-    const sig = wh.sign("msg_ref", ts, body);
-    await verifyWebhook(SECRET, body, new Headers({ "webhook-id": "msg_ref", "webhook-timestamp": String(Math.floor(ts.getTime() / 1000)), "webhook-signature": sig }));
-    const ignored = await deliver("subscription.renewed", c.payment.payment_id);
-    eq([ignored.status, ignored.body.result], [200, "ignored"], "unrelated event");
-    const r = new Request("https://x/functions/v1/partner-webhook", { method: "POST", body: "{}" });
-    eq((await webhook(r, deps as never)).status, 503, "live not configured -> 503 so Dodo retries later");
-    return "401 без записи в базу; подпись совместима с библиотекой standardwebhooks; прочие события → ignored; не настроено → 503";
+    await verifyWebhook(await currentSecret(), body, new Headers({ "webhook-id": "msg_ref", "webhook-timestamp": String(Math.floor(ts.getTime() / 1000)), "webhook-signature": wh.sign("msg_ref", ts, body) }));
+    eq((await pay("license_key.created", c.payment.payment_id)).body.result, "ignored", "unrelated event");
+    const live = await webhook(new Request("https://x/functions/v1/partner-webhook", { method: "POST", body: "{}" }), webhookDeps as never);
+    eq(live.status, 503, "live without key -> 503 so Dodo retries later");
+    return "401 без записи в базу; подпись совместима с библиотекой standardwebhooks; прочие события игнорируются";
   });
 
-  // ---------------------------------------------------------------- report access + CSV
-  await check("15. Отчёт закрыт: только владелец, выгрузка CSV", async () => {
-    const users: Record<string, { email: string; verified: boolean }> = {
-      tok_owner: { email: OWNER, verified: true },
-      tok_other: { email: "someone@example.com", verified: true },
-      tok_unverified: { email: OWNER, verified: false },
-    };
-    const rdeps = { owners: [OWNER], getUser: (t: string) => Promise.resolve(users[t] ?? null), report: pgReport(sql) };
-    const call = (token?: string, q = "env=test") =>
-      reportHandler(new Request(`https://x/functions/v1/partner-report?${q}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} }), rdeps);
-    eq([(await call()).status, (await call("tok_other")).status, (await call("tok_unverified")).status], [401, 403, 403], "no access");
-    const ok = await call("tok_owner");
-    eq(ok.status, 200, "owner JSON");
-    const j = await ok.json();
-    assert(j.rows.length > 0, "rows");
-    const csvRes = await call("tok_owner", "env=test&format=csv");
-    eq(csvRes.headers.get("content-type"), "text/csv; charset=utf-8", "csv type");
-    const csv = await csvRes.text();
-    assert(csv.startsWith("﻿row_type,partner,code,"), "csv header");
-    assert(csv.includes("code,Kyle,HB-KYLE-20,reserved,30.00,preliminary,EUR,3,11.97,2.07,3.99,6.60,1.98,preliminary,1,4.99"), "Kyle CSV row");
+  await check("20. CSV из админки и защита от формул", async () => {
+    const r = await call({ action: "csv" });
+    eq([r.status, r.headers.get("content-type")], [200, "text/csv; charset=utf-8"], "csv");
+    const csv = String(r.body);
+    assert(csv.startsWith("﻿row_type,partner,code,"), "header");
     assert(csv.includes("partner_total,Kyle,,,,,EUR,3,11.97,2.07,3.99,6.60,1.98,preliminary,1,4.99,2.97,-0.99,2026-12-31,-0.99"), "Kyle total row");
     eq(toCsv([{ partner: "=HYPERLINK(1)" }]).split("\r\n")[1].split(",")[1], "'=HYPERLINK(1)", "formula injection guarded");
     await Deno.writeTextFile(new URL("./report-sample.csv", import.meta.url), csv);
-    return "нет токена → 401; не владелец/не подтверждён → 403; владелец → JSON и CSV (UTF-8 BOM)";
+    return "CSV (UTF-8 BOM) со строками кодов и итогами партнёров; текст вида =… не исполняется в Excel";
   });
 
-  // ---------------------------------------------------------------- API exposure
-  await check("16. Схема partners недоступна ролям anon/authenticated", async () => {
+  await check("21. Схема partners недоступна публичному API", async () => {
     const [r] = await sql`select has_schema_privilege('anon', 'partners', 'USAGE') as anon, has_schema_privilege('authenticated', 'partners', 'USAGE') as auth`;
     eq([r.anon, r.auth], [false, false], "schema usage");
-    return "нет USAGE на схему partners для anon и authenticated";
+    return "у ролей anon и authenticated нет доступа к схеме partners";
   });
 
   await Deno.writeTextFile(new URL("./results.json", import.meta.url), JSON.stringify(results, null, 2));

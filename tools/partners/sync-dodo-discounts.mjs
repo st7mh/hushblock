@@ -12,7 +12,7 @@
 // The key is read from the environment and never printed or written anywhere.
 
 import { readFileSync } from "node:fs";
-import { discountPayload } from "./discount-config.mjs";
+import { discountPayload } from "../../supabase/functions/_shared/discount-config.js";
 
 const args = Object.fromEntries(
   process.argv.slice(2).reduce((acc, a, i, all) => {

@@ -34,7 +34,8 @@ create function vault.update_secret(secret_id uuid, new_secret text default null
   returns void language sql as $$ update vault.secrets set secret = coalesce(new_secret, secret), name = coalesce(new_name, name) where id = secret_id $$;
 SQL
 for i in 1 2; do
-  "${PSQL[@]}" -1 -f supabase/migrations/20261211220000_partner_promo_codes.sql >/dev/null 2>"$DIR/migrate.err" \
+  cat supabase/migrations/20261211220000_partner_promo_codes.sql supabase/migrations/20261212100000_partners_search_path.sql \
+    | "${PSQL[@]}" -1 -f - >/dev/null 2>"$DIR/migrate.err" \
     || { cat "$DIR/migrate.err"; exit 1; }
   echo "migration applied (run $i)"
 done

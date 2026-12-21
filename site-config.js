@@ -8,6 +8,10 @@ window.SITE = {
     edge: 'https://microsoftedge.microsoft.com/addons/detail/gakneiepmaeffhdfcacgcjfiakiibmfn',
     firefox: 'https://addons.mozilla.org/firefox/addon/hushblock/',
   },
+  // iPhone app on the App Store
+  ios: {
+    url: 'https://apps.apple.com/app/id6844083822',
+  },
   // Support email shown on the site and in the privacy policy
   email: 'grytsaims@gmail.com',
   // Seller name shown in the Terms

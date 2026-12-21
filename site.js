@@ -35,6 +35,32 @@
       grid.querySelectorAll('.get-card').forEach((c, i) => c.classList.toggle('main', i === 0));
     }
   }
+  // iPhone app: App Store links everywhere, and iPhone visitors get it as the main button and card.
+  const IOS = (S.ios || {}).url;
+  if (IOS) {
+    all('.js-ios').forEach((a) => { a.href = IOS; a.target = '_blank'; a.rel = 'noopener'; });
+    if (/iPhone|iPod/.test(navigator.userAgent)) {
+      const toStore = (a, label) => {
+        a.href = IOS;
+        a.removeAttribute('download');
+        a.target = '_blank';
+        a.rel = 'noopener';
+        const span = a.querySelector('span');
+        if (span) span.textContent = label; else a.textContent = label;
+        const svg = document.querySelector('.js-ios-card .get-ic svg');
+        const old = a.querySelector('svg');
+        if (svg && old) old.replaceWith(svg.cloneNode(true));
+      };
+      all('.js-hero-dl').forEach((a) => toStore(a, 'Get it on the App Store — free'));
+      all('.js-final-dl').forEach((a) => toStore(a, 'Get it on the App Store'));
+      const grid = document.querySelector('.get-grid');
+      const card = document.querySelector('.js-ios-card');
+      if (grid && card) {
+        grid.insertBefore(card, grid.firstChild);
+        grid.querySelectorAll('.get-card').forEach((c, i) => c.classList.toggle('main', i === 0));
+      }
+    }
+  }
   // Browser stores: show the ones that are live.
   const stores = S.stores || {};
   const names = { chrome: 'Chrome', edge: 'Edge', firefox: 'Firefox' };

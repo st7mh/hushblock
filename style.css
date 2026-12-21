@@ -260,7 +260,8 @@ section.block { padding: 88px 0; }
 .private :focus-visible { outline-color: #fff; }
 
 /* pro band: the Strict line */
-.pro-band { background: #0f1a18; color: #f6f4ee; border-radius: 20px; border-top: 8px solid #f2b33d; padding: 48px 52px 52px; display: grid; grid-template-columns: 1fr 1.15fr; gap: 48px; align-items: center; }
+.pro-band { position: relative; overflow: hidden; background: #0f1a18; color: #f6f4ee; border-radius: 20px; padding: 58px 52px 52px; display: grid; grid-template-columns: 1fr 1.15fr; gap: 48px; align-items: center; }
+.pro-band::before { content: ''; position: absolute; inset: 0 0 auto; height: 10px; background: #f2b33d; }
 .pro-band > div { display: flex; flex-direction: column; align-items: flex-start; }
 .pro-band h2 { font-size: clamp(28px, 3.6vw, 42px); font-weight: 800; margin-top: 16px; }
 .pro-band p { color: rgba(246,244,238,.8); font-size: 17px; margin-top: 12px; }
@@ -365,7 +366,7 @@ footer .badges img { display: block; height: auto; }
   .grid3, .prices, .get-grid, .get-grid.four, .steps-row { grid-template-columns: 1fr; }
   .split, .split.rev, .pro-band { grid-template-columns: 1fr; gap: 28px; }
   .split.rev .text { order: 0; }
-  .pro-band { padding: 30px 22px 26px; }
+  .pro-band { padding: 40px 22px 26px; }
   .hero-visual .pop { display: none; }
   section.block { padding: 60px 0; }
   .home-hero { padding: 36px 0 60px; }

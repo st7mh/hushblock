@@ -4,7 +4,7 @@
 
 Key facts:
 - Free forever plan: block up to 5 websites and 3 apps, unlimited focus sessions, 1 schedule, 1 daily limit, 3 learning goals a day, 7 days of stats.
-- Pro: $29.99/year or $4.99/month, one license on up to 4 devices. Partner promo codes give 20% off the first month of Pro monthly. Adds strict mode (can't stop or unblock early), allowlist mode, keyword blocking, password protection, unlimited sites/apps/schedules/limits/learning goals, 90-day history and CSV export.
+- Pro: $29.99/year or $8.99/month, one license on up to 4 devices. Partner promo codes give 20% off the first month of Pro monthly. Adds strict mode (can't stop or unblock early), allowlist mode, keyword blocking, password protection, unlimited sites/apps/schedules/limits/learning goals, 90-day history and CSV export.
 - Can block only YouTube Shorts (youtube.com/shorts) while the rest of YouTube keeps working.
 - Private: block lists and statistics stay on the device; no ads or tracking.
 - iPhone app (free on the App Store, iOS 17+): blocks the apps you choose with Apple's Screen Time; opening a blocked app costs 3 correct flashcards for a 5-minute break; focus sessions of 15, 45 or 90 minutes; your own decks or lists pasted from Quizlet or Anki, with spaced repetition. Pro bought on hushblock.app works on iPhone after signing in.

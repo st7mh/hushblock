@@ -17,7 +17,7 @@ window.SITE = {
   // Seller name shown in the Terms
   owner: 'Hushblock',
   // Prices — keep these the same as the products in Dodo Payments
-  priceMonth: '$4.99',
+  priceMonth: '$8.99',
   priceYear: '$29.99',
   priceYearPerMonth: '$2.50',
   // Dodo Payments checkout links (static payment links)

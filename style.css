@@ -72,6 +72,10 @@ p { margin: 0; }
 
 /* get hushblock */
 .get-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.get-grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1080px) { .get-grid.four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 860px) { .get-grid.four { grid-template-columns: 1fr; } }
+.get-grid.four .get-card { padding: 22px; }
 .get-card { background: var(--surface); border: 1.5px solid var(--line); border-radius: 22px; padding: 26px; display: flex; flex-direction: column; gap: 12px; }
 .get-card.main { border-color: var(--brand); box-shadow: var(--shadow); }
 .get-card h3 { font-size: 21px; }

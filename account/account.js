@@ -477,7 +477,7 @@
           h('div', { class: 'grow' }, h('h2', {}, 'Free plan', h('span', { class: 'pill free' }, 'Free')),
             h('div', { class: 'sub' }, 'Go Pro for unlimited apps and sites, strict mode, time limits and 90-day insights.'))),
         h('div', { class: 'upgrade' },
-          h('a', { class: 'up best', href: buyUrl(S.checkoutYearly, a.email) }, h('span', { class: 'lbl' }, 'Yearly', h('span', { class: 'pill ok' }, 'Save 50%')),
+          h('a', { class: 'up best', href: buyUrl(S.checkoutYearly, a.email) }, h('span', { class: 'lbl' }, 'Yearly', h('span', { class: 'pill ok' }, 'Save 72%')),
             h('span', { class: 'amt' }, S.priceYear, h('small', {}, ' / year')), h('span', { class: 'note' }, 'About ' + S.priceYearPerMonth + ' a month')),
           h('a', { class: 'up', href: buyUrl(S.checkoutMonthly, a.email) }, h('span', { class: 'lbl' }, 'Monthly'),
             h('span', { class: 'amt' }, S.priceMonth, h('small', {}, ' / month')), h('span', { class: 'note' }, 'Cancel anytime'))),

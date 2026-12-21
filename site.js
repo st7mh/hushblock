@@ -23,7 +23,7 @@
       a.href = M.url;
       a.setAttribute('download', '');
       const span = a.querySelector('span');
-      if (span) span.textContent = 'Download for Mac — free';
+      if (span) span.textContent = 'Download free for Mac';
       const svg = document.querySelector('.js-mac-card .get-ic svg');
       const old = a.querySelector('svg');
       if (svg && old) old.replaceWith(svg.cloneNode(true));
@@ -51,7 +51,7 @@
         const old = a.querySelector('svg');
         if (svg && old) old.replaceWith(svg.cloneNode(true));
       };
-      all('.js-hero-dl').forEach((a) => toStore(a, 'Get it on the App Store — free'));
+      all('.js-hero-dl').forEach((a) => toStore(a, 'Get it free on the App Store'));
       all('.js-final-dl').forEach((a) => toStore(a, 'Get it on the App Store'));
       const grid = document.querySelector('.get-grid');
       const card = document.querySelector('.js-ios-card');

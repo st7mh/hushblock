@@ -2,26 +2,27 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <script>try{var t=localStorage.getItem("hb-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("hb-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Hushblock — Block Distracting Apps & Websites</title>
-  <meta name="description" content="Block distracting apps and websites on Windows, Mac, iPhone and in your browser. A focus timer that actually blocks, quiz-to-unlock study sessions, schedules and daily limits. Free to start." />
+  <meta name="description" content="Block distracting apps and websites on Windows, Mac, iPhone and in your browser. Focus timer, schedules and daily limits, with flashcards or a quiz as the way back in. Free to start." />
   <link rel="canonical" href="https://hushblock.app/" />
-  <meta property="og:title" content="Hushblock — Quiet the internet. Do your best work." />
+  <meta property="og:title" content="Hushblock: block distracting apps, earn them back with flashcards" />
   <meta property="og:description" content="App and website blocker with a focus timer for Windows, Mac, iPhone, Chrome, Edge and Firefox. Free and private." />
   <meta property="og:image" content="https://hushblock.app/img/og.jpg" />
   <meta property="og:url" content="https://hushblock.app/" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="img/favicon-32.png" />
-  <link rel="stylesheet" href="style.css?v=20261221" />
+  <link rel="preload" href="fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="style.css?v=20261221b" />
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Hushblock", "url": "https://hushblock.app/", "applicationCategory": "ProductivityApplication", "operatingSystem": "Windows 10, Windows 11, macOS 11+, iOS 17+, Chrome, Edge, Firefox", "description": "App and website blocker with a focus timer, schedules, daily limits and quiz-to-unlock study sessions.", "offers": [{"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "USD"}, {"@type": "Offer", "name": "Pro yearly", "price": "29.99", "priceCurrency": "USD"}, {"@type": "Offer", "name": "Pro monthly", "price": "4.99", "priceCurrency": "USD"}]}</script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Which version should I use?", "acceptedAnswer": {"@type": "Answer", "text": "On a Windows PC, download the Windows app; on a Mac, the Mac app. Both block apps and websites everywhere. On an iPhone, get the iPhone app from the App Store. On a Chromebook or a computer where you can’t install apps, use the browser extension. You can use them together; one Pro plan covers up to 4 devices."}}, {"@type": "Question", "name": "Is there an iPhone app?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Hushblock for iPhone is free on the App Store and needs iOS 17 or later. It blocks the apps you choose with Apple’s Screen Time, and opening a blocked app costs 3 correct flashcards for a 5-minute break. Pro bought on this site works on iPhone too: sign in to your account in the app. There is no Android app yet."}}, {"@type": "Question", "name": "Is Hushblock really free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Blocking up to 5 sites, unlimited focus sessions, one schedule, one daily limit and a week of stats are free forever. Pro unlocks strict mode, unlimited blocking and more."}}, {"@type": "Question", "name": "Does Hushblock see or sell my browsing data?", "acceptedAnswer": {"@type": "Answer", "text": "No. Your block list, browsing time and statistics are stored only in your browser. Hushblock has no servers that receive this data, and there are no ads or analytics. Read the privacy policy."}}, {"@type": "Question", "name": "Can I block only YouTube Shorts?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Add youtube.com/shorts to your block list — the rest of YouTube keeps working."}}, {"@type": "Question", "name": "What happens when I try to open a blocked site?", "acceptedAnswer": {"@type": "Answer", "text": "You’ll see a calm block page with a short motivational line and your progress for today. If you allow it, you can get in for a few minutes after a short breathing pause — unless strict mode is on."}}, {"@type": "Question", "name": "Can I stop myself from turning it off?", "acceptedAnswer": {"@type": "Answer", "text": "With Pro, strict mode locks your session: no stopping early, no pausing, no unblocking. You can also protect your settings with a password — ask a friend to set it."}}, {"@type": "Question", "name": "How do I cancel Pro?", "acceptedAnswer": {"@type": "Answer", "text": "Open the extension’s Settings → Your plan → Manage subscription, or go straight to the customer portal and sign in with the email you used to pay. You keep Pro until the end of the period you paid for."}}, {"@type": "Question", "name": "I bought Pro — how do I activate it?", "acceptedAnswer": {"@type": "Answer", "text": "If Hushblock is installed in the browser you paid in, Pro switches on by itself. Otherwise sign in to your account with the email you paid with and press Activate for your device — or paste the license key from your receipt email in Hushblock → Pro. Pro works on up to 4 devices."}}, {"@type": "Question", "name": "Which browsers does the extension work in?", "acceptedAnswer": {"@type": "Answer", "text": "Chrome, Edge and Firefox — get it from the Chrome Web Store (also works in Brave, Arc and Opera), Edge Add-ons or Firefox Add-ons. The Windows and Mac apps block websites in every browser, including Safari."}}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Which version should I use?", "acceptedAnswer": {"@type": "Answer", "text": "On a Windows PC, download the Windows app; on a Mac, the Mac app. Both block apps and websites everywhere. On an iPhone, get the iPhone app from the App Store. On a Chromebook or a computer where you can’t install apps, use the browser extension. You can use them together; one Pro plan covers up to 4 devices."}}, {"@type": "Question", "name": "Is there an iPhone app?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Hushblock for iPhone is free on the App Store and needs iOS 17 or later. It blocks the apps you choose with Apple’s Screen Time, and opening a blocked app costs 3 correct flashcards for a 5-minute break. Pro bought on this site works on iPhone too: sign in to your account in the app. There is no Android app yet."}}, {"@type": "Question", "name": "Is Hushblock really free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Blocking up to 5 sites, unlimited focus sessions, one schedule, one daily limit and a week of stats are free forever. Pro adds strict mode, unlimited blocking and more."}}, {"@type": "Question", "name": "Does Hushblock see or sell my browsing data?", "acceptedAnswer": {"@type": "Answer", "text": "No. Your block list, browsing time and statistics are stored only in your browser. Hushblock has no servers that receive this data, and there are no ads or analytics. Read the privacy policy."}}, {"@type": "Question", "name": "Can I block only YouTube Shorts?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Add youtube.com/shorts to your block list and the rest of YouTube keeps working."}}, {"@type": "Question", "name": "What happens when I try to open a blocked site?", "acceptedAnswer": {"@type": "Answer", "text": "You’ll see a block page with a short line of encouragement and your progress for today. If you allow it, you can get in for a few minutes after a short breathing pause, unless strict mode is on."}}, {"@type": "Question", "name": "Can I stop myself from turning it off?", "acceptedAnswer": {"@type": "Answer", "text": "With Pro, strict mode locks your session: it can’t be stopped, paused or unblocked early. You can also protect your settings with a password. Ask a friend to set it."}}, {"@type": "Question", "name": "How do I cancel Pro?", "acceptedAnswer": {"@type": "Answer", "text": "Open the extension’s Settings → Your plan → Manage subscription, or go straight to the customer portal and sign in with the email you used to pay. You keep Pro until the end of the period you paid for."}}, {"@type": "Question", "name": "I bought Pro. How do I activate it?", "acceptedAnswer": {"@type": "Answer", "text": "If Hushblock is installed in the browser you paid in, Pro switches on by itself. Otherwise sign in to your account with the email you paid with and press Activate for your device, or paste the license key from your receipt email in Hushblock → Pro. Pro works on up to 4 devices."}}, {"@type": "Question", "name": "Which browsers does the extension work in?", "acceptedAnswer": {"@type": "Answer", "text": "Chrome, Edge and Firefox. Get it from the Chrome Web Store (also works in Brave, Arc and Opera), Edge Add-ons or Firefox Add-ons. The Windows and Mac apps block websites in every browser, including Safari."}}]}</script>
 </head>
 <body>
   <header class="nav">
     <div class="container">
-      <a class="brand" href="./"><img src="img/logo.svg" alt="" />Hushblock</a>
+      <a class="brand" href="./"><img src="img/logo.svg" alt="" width="30" height="30" />Hushblock</a>
       <nav class="links" aria-label="Main">
         <a href="#features">Features</a>
         <a href="#pricing">Pricing</a>
@@ -33,36 +34,64 @@
     </div>
   </header>
 
-  <main>
-    <section class="hero">
+  <main class="home">
+    <section class="hero home-hero">
       <div class="container">
-        <span class="eyebrow"><b>New</b> Hushblock for iPhone, Mac and Windows</span>
-        <h1>Block distractions. <em>Do your best work.</em></h1>
-        <p class="lead">Hushblock blocks the apps and websites that steal your time, runs a focus timer that actually blocks, and shows where your hours really go. Free to start, set up in a minute.</p>
-        <div class="cta-row">
-          <a class="btn primary js-dl-win js-hero-dl" href="desktop/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5l7.5-1v7H3zM11.5 4.3L21 3v8.5h-9.5zM3 12.5h7.5v7L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></svg><span>Download for Windows — free</span></a>
-          <a class="btn ghost" href="#get">Other devices</a>
+        <div class="hero-copy">
+          <h1>Block distracting apps and websites. <em>Earn them back with flashcards.</em></h1>
+          <p class="lead">Hushblock shuts the apps and sites you pick on iPhone, Mac, Windows and in your browser. A focus session keeps them shut until the timer ends. On iPhone, opening one early costs three correct flashcards.</p>
+          <div class="cta-row">
+            <a class="btn primary js-dl-win js-hero-dl" href="desktop/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5l7.5-1v7H3zM11.5 4.3L21 3v8.5h-9.5zM3 12.5h7.5v7L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></svg><span>Download free for Windows</span></a>
+            <a class="btn ghost" href="#get">All platforms</a>
+          </div>
+          <p class="small-note">Free · Windows 10 &amp; 11 · macOS 11+ · iPhone · Chrome, Edge &amp; Firefox</p>
         </div>
-        <p class="small-note">Free · Windows 10 &amp; 11 · macOS 11+ · iPhone · Browser extension for Chrome, Edge &amp; Firefox</p>
-        <div class="hero-visual">
-          <div class="browser"><div class="bar"><i></i><i></i><i></i><span>Hushblock</span></div><img src="img/win-home-light.webp" alt="Hushblock for Windows: focus timer, today's stats and blocking mode" width="1400" height="942" /></div>
-          <div class="pop"><img src="img/popup.webp" alt="Hushblock browser extension popup with focus timer" width="720" height="1280" /></div>
+
+        <div class="gate" id="try">
+          <hush-mascot class="gate-hush" mood="hello" floats tracks></hush-mascot>
+          <div class="gate-card" data-gate>
+            <div class="gate-band"><span>Fare gate</span><span>iPhone</span></div>
+            <div class="gate-body">
+              <p class="gate-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.6"/><path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 7 0v2.7"/></svg>TikTok is blocked</p>
+              <p class="gate-rule">The fare is 3 correct cards. Pay it here to see how it works.</p>
+              <div class="gate-punch" role="img" aria-label="0 of 3 cards answered"><i></i><i></i><i></i></div>
+              <div class="gate-q">
+                <p class="gate-prompt">What is the capital of Australia?</p>
+                <div class="gate-opts">
+                  <button type="button" class="gate-opt" data-a="Sydney">Sydney</button>
+                  <button type="button" class="gate-opt" data-a="Canberra">Canberra</button>
+                  <button type="button" class="gate-opt" data-a="Melbourne">Melbourne</button>
+                </div>
+                <p class="gate-msg" aria-live="polite"></p>
+              </div>
+            </div>
+            <div class="gate-stub" hidden>
+              <div class="gate-fare"><span>Fare paid</span><b class="js-gate-clock">5:00</b></div>
+              <div class="gate-after">
+                <p>TikTok is open for 5 minutes. Then it locks again.</p>
+                <div class="gate-actions">
+                  <a class="btn primary sm js-ios" href="https://apps.apple.com/app/id6844083822" target="_blank" rel="noopener">Get the iPhone app</a>
+                  <button type="button" class="btn ghost sm js-gate-again">Go again</button>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="block" id="get" style="padding-top:48px">
+    <section class="block platforms" id="get">
       <div class="container">
         <div class="section-head">
-          <h2>Get Hushblock</h2>
-          <p>Download Hushblock for Windows 10 or 11 or macOS 11 or later to block apps and websites, or get the iPhone app from the App Store. To block distractions in your browser, add the Hushblock extension for Chrome, Edge, or Firefox. Pro bought here works in the desktop apps, the browser extension and the iPhone app.</p>
+          <h2>Pick your platform</h2>
+          <p>Hushblock runs on Windows 10 and 11, macOS 11 or later, iPhone, and as an extension for Chrome, Edge and Firefox. Pro bought here works in the desktop apps, the browser extension and the iPhone app.</p>
         </div>
         <div class="get-grid four">
           <div class="get-card main">
             <div class="get-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5l7.5-1v7H3zM11.5 4.3L21 3v8.5h-9.5zM3 12.5h7.5v7L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></svg></div>
             <span class="get-tag">Available now</span>
             <h3>Windows app</h3>
-            <p>Blocks apps <b>and</b> websites on your whole PC — Steam, Discord, games, YouTube, TikTok. Lives in the tray.</p>
+            <p>Blocks apps <b>and</b> websites on your whole PC: Steam, Discord, games, YouTube, TikTok. Lives in the tray.</p>
             <a class="btn primary js-dl-win" href="desktop/">Download for Windows</a>
             <a class="get-more" href="desktop/">What’s inside →</a>
           </div>
@@ -70,7 +99,7 @@
             <div class="get-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.5 12h17M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg></div>
             <span class="get-tag js-ext-tag">Available now</span>
             <h3>Browser extension</h3>
-            <p>Website blocker with a calm block page and focus timer. Works on Windows, Mac and Linux.</p>
+            <p>Website blocker with a block page and a focus timer. Works on Windows, Mac and Linux.</p>
             <div class="store-links js-stores"></div>
             <span class="get-more muted js-ext-note">Works in Brave, Arc and Opera too.</span>
           </div>
@@ -78,7 +107,7 @@
             <div class="get-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9s-1.8-.9-3-.8c-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.2.8 1.1 1.7 2.3 2.9 2.3 1.2-.1 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.2.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.7zM14.1 5.6c.6-.8 1.1-1.9 1-3-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.9 1 .1 2.1-.5 2.7-1.3z"/></svg></div>
             <span class="get-tag">New</span>
             <h3>Mac app</h3>
-            <p>Blocks apps <b>and</b> websites on your Mac — games, Discord, Telegram, YouTube. Lives in the menu bar. macOS 11+.</p>
+            <p>Blocks apps <b>and</b> websites on your Mac: games, Discord, Telegram, YouTube. Lives in the menu bar. macOS 11+.</p>
             <a class="btn primary js-dl-mac" href="desktop/#mac">Download for Mac</a>
             <a class="get-more" href="desktop/#mac-install">First launch help →</a>
           </div>
@@ -98,91 +127,130 @@
       </div>
     </section>
 
-    <section class="block" id="features">
+    <section class="block lines" id="features">
       <div class="container">
         <div class="section-head">
-          <h2>Everything you need to stay on task</h2>
-          <p>No complicated setup. Pick your distractions, choose when to block them, and get back to work.</p>
+          <h2>Four lines keep your apps shut</h2>
+          <p>Each colour has one job, in every Hushblock app.</p>
         </div>
-        <div class="grid3">
-          <div class="feature"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg></div><h3>Block apps and sites</h3><p>Steam, Discord and games on Windows; YouTube, Instagram, TikTok, Reddit, X in every browser — or just YouTube Shorts in the extension.</p></div>
-          <div class="feature"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13.5" r="7"/><path d="M12 10v3.5l2 1.5M10 3h4"/></svg></div><h3>Focus timer that blocks</h3><p>Start a 25, 50 or 90-minute Pomodoro session. Your list stays blocked until the timer ends — or until you pass a quiz on what you set out to learn.</p></div>
-          <div class="feature"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg></div><h3>Schedules</h3><p>Block distractions automatically during work or study hours — and wind down at night.</p></div>
-          <div class="feature"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/></svg></div><h3>Daily time limits</h3><p>Allow 20 minutes of a site a day. When it’s used up, it’s blocked until tomorrow.</p></div>
-          <div class="feature"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h16"/><rect x="6" y="11" width="3" height="6" rx="1"/><rect x="11" y="6" width="3" height="11" rx="1"/><rect x="16" y="13" width="3" height="4" rx="1"/></svg></div><h3>Real insights</h3><p>Focus minutes, streaks, blocked visits and time per website — see your progress every day.</p></div>
-          <div class="feature"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 9.5C8 19.3 5 15.5 5 11V6l7-3z"/></svg></div><h3>Private by design</h3><p>Your lists and stats stay on your device. No tracking, no ads. An account is only needed to use Pro on several devices.</p></div>
+        <div class="linemap" data-draw>
+          <article class="line line-focus">
+            <header><span class="roundel" aria-hidden="true">F</span><h3>Focus line</h3><p>Blocking and timers</p></header>
+            <ol class="stops">
+              <li><h4>Block apps and sites</h4><p>Steam, Discord and games on Windows and Mac. YouTube, Instagram, TikTok, Reddit and X in every browser, or only YouTube Shorts.</p></li>
+              <li><h4>Focus timer</h4><p>Sessions of 25, 50 or 90 minutes, or your own length. Your block list stays on until the timer ends.</p></li>
+              <li><h4>Schedules</h4><p>Blocking that starts by itself during work or study hours, and again overnight.</p></li>
+            </ol>
+          </article>
+          <article class="line line-study">
+            <header><span class="roundel" aria-hidden="true">S</span><h3>Study line</h3><p>Flashcards and quizzes</p></header>
+            <ol class="stops">
+              <li><h4>Flashcards at the gate</h4><p>On iPhone, opening a blocked app takes 3 correct cards and buys 5 minutes. A wrong answer buys nothing.</p></li>
+              <li><h4>Learning goals</h4><p>On Windows and Mac, name a topic and get a study plan with a 6-question quiz. Score 80% and the session ends early.</p></li>
+              <li><h4>Your own decks</h4><p>Write cards or paste lists from Quizlet or Anki. Spaced repetition brings back the ones you are about to forget.</p></li>
+            </ol>
+          </article>
+          <article class="line line-break">
+            <header><span class="roundel" aria-hidden="true">B</span><h3>Break line</h3><p>Limits and stats</p></header>
+            <ol class="stops">
+              <li><h4>Daily time limits</h4><p>Allow a site 20 minutes a day. When they are used up, it stays blocked until midnight.</p></li>
+              <li><h4>A pause at the door</h4><p>The block page shows today’s progress. If you allow it, a breathing pause lets you in for a few minutes.</p></li>
+              <li><h4>Stats</h4><p>Focus minutes, streaks, blocked visits and time per website, counted only while you use the browser.</p></li>
+            </ol>
+          </article>
+          <article class="line line-strict">
+            <header><span class="roundel" aria-hidden="true">X</span><h3>Strict line <span class="pro-tag">Pro</span></h3><p>For exams and deadlines</p></header>
+            <ol class="stops">
+              <li><h4>Strict mode</h4><p>A session that cannot be stopped, paused or unblocked until it ends.</p></li>
+              <li><h4>Password lock</h4><p>Settings behind a password. Ask a friend to set it.</p></li>
+              <li><h4>Allowlist and keywords</h4><p>Open only your work sites while you focus, and block any page by a word in its address.</p></li>
+            </ol>
+          </article>
         </div>
       </div>
     </section>
 
-    <section class="block" style="padding-top:0">
+    <section class="block shots" id="goals">
       <div class="container">
-        <div class="split rev" id="goals">
+        <div class="split rev">
           <div class="text">
-            <span class="get-tag" style="align-self:flex-start">New in the Windows &amp; Mac apps</span>
-            <h3>Learn it — then you’re free</h3>
-            <p>Tell Hushblock what you want to learn, like “Chemistry: redox reactions”. It makes a short study plan for your session and blocks everything else. When you’re ready, it quizzes you — pass, and the session ends early.</p>
-            <ul class="ticks"><li>AI study plan and 6-question quiz for any topic, in your language</li><li>Pass with 80% to finish early — or review and try again in 5 minutes</li><li>Or check yourself with your own flashcards</li></ul>
+            <hush-mascot class="hush-sm" mood="study"></hush-mascot>
+            <h3>Learn it, then you’re free</h3>
+            <p>Tell Hushblock what you want to learn, like “Chemistry: redox reactions”. It makes a short study plan for your session and blocks everything else. When you are ready, it quizzes you. Pass, and the session ends early.</p>
+            <ul class="ticks"><li>AI study plan and 6-question quiz for any topic, in your language</li><li>Pass with 80% to finish early, or review and try again in 5 minutes</li><li>Or check yourself with your own flashcards</li></ul>
           </div>
-          <img class="shot" src="img/goal.webp" alt="Hushblock learning goal with a study plan and a quiz" width="1400" height="915" />
+          <img class="shot" src="img/goal.webp" alt="Hushblock learning goal with a study plan and a quiz" width="1400" height="915" loading="lazy" />
         </div>
         <div class="split">
           <div class="text">
-            <h3>A focus timer that actually blocks</h3>
-            <p>Most timers just count down. Hushblock turns your block list on for the whole session, shows the minutes left right on the toolbar icon, and starts your break automatically.</p>
-            <ul class="ticks"><li>25 / 50 / 90-minute sessions, or your own length</li><li>Keyboard shortcut Alt+Shift+F</li><li>Daily focus streaks</li></ul>
+            <h3>A timer that runs the block list</h3>
+            <p>Most timers only count down. Hushblock turns your block list on for the whole session, shows the minutes left on the toolbar icon, and starts your break by itself.</p>
+            <ul class="ticks"><li>25, 50 or 90-minute sessions, or your own length</li><li>Keyboard shortcut Alt+Shift+F</li><li>Daily focus streaks</li></ul>
           </div>
-          <img class="shot phone" src="img/popup-focus.webp" alt="Focus session in progress in the Hushblock popup" width="720" height="1280" />
+          <img class="shot phone" src="img/popup-focus.webp" alt="Focus session in progress in the Hushblock popup" width="720" height="1280" loading="lazy" />
         </div>
         <div class="split rev">
           <div class="text">
-            <h3>See where your time really goes</h3>
-            <p>Hushblock measures time only while you actively use Chrome, so the numbers are honest. Spot your biggest time sink and block it with one click.</p>
+            <h3>Where your hours went</h3>
+            <p>Hushblock counts time only while you are using Chrome, so an open tab in the background adds nothing. Find your biggest time sink and block it with one click.</p>
             <ul class="ticks"><li>Focus time per day</li><li>Top websites today or this week</li><li>Distractions blocked</li></ul>
           </div>
-          <img class="shot" src="img/dashboard.webp" alt="Hushblock dashboard with focus chart and top websites" width="1400" height="916" />
+          <img class="shot" src="img/dashboard.webp" alt="Hushblock dashboard with focus chart and top websites" width="1400" height="916" loading="lazy" />
         </div>
         <div class="split">
           <div class="text">
-            <h3>Set the rules once. Focus on autopilot.</h3>
-            <p>Block sites during work hours, give yourself a daily allowance for the rest, and let Hushblock handle the willpower.</p>
+            <h3>Rules you set once</h3>
+            <p>Block sites during work hours and give yourself a daily allowance for the rest. After that there is nothing to remember.</p>
             <ul class="ticks"><li>Weekday focus hours and overnight wind-down</li><li>Daily limits that reset at midnight</li><li>Optional “let me in” with a breathing pause</li></ul>
           </div>
-          <img class="shot" src="img/limits.webp" alt="Daily time limits in Hushblock" width="1400" height="916" />
+          <img class="shot" src="img/limits.webp" alt="Daily time limits in Hushblock" width="1400" height="916" loading="lazy" />
         </div>
       </div>
     </section>
 
-    <section class="block" id="pro" style="padding-top:20px">
+    <section class="private" id="privacy">
+      <div class="container">
+        <h2>Your block list and your stats stay on your device.</h2>
+        <ul>
+          <li><b>On iPhone</b> Apple’s Screen Time does the blocking, so Hushblock never learns which apps you picked.</li>
+          <li><b>In the browser</b> Your list, your time and your statistics are stored in the browser and sent nowhere.</li>
+          <li><b>Accounts</b> Optional. You need one only to use Pro on several devices.</li>
+        </ul>
+        <a href="privacy.html">Read the privacy policy</a>
+      </div>
+    </section>
+
+    <section class="block" id="pro">
       <div class="container">
         <div class="pro-band">
           <div>
-            <span class="badge">Pro</span>
-            <h2 style="margin-top:14px">Strict mode for when you mean it</h2>
-            <p>For deadlines, exams and deep work. No stopping early, no pausing, no “just five minutes”.</p>
+            <hush-mascot class="hush-sm" mood="pro"></hush-mascot>
+            <h2>Strict mode, for when you mean it</h2>
+            <p>For deadlines, exams and deep work. Once a strict session starts, it runs to the end.</p>
             <ul>
-              <li>Strict mode — can’t stop sessions or unblock early</li>
-              <li>Allowlist mode — only work sites open while you focus</li>
+              <li>Strict mode: sessions can’t be stopped or unblocked early</li>
+              <li>Allowlist mode: only work sites open while you focus</li>
               <li>Keyword blocking and password protection</li>
               <li>Unlimited sites, schedules and daily limits</li>
               <li>90-day history and CSV export</li>
             </ul>
           </div>
-          <img class="shot" src="img/pro-dark.webp" alt="Strict mode and allowlist settings in Hushblock Pro" width="1400" height="916" style="border-color:rgba(255,255,255,.12)" />
+          <img class="shot" src="img/pro-dark.webp" alt="Strict mode and allowlist settings in Hushblock Pro" width="1400" height="916" loading="lazy" />
         </div>
       </div>
     </section>
 
-    <section class="block" id="pricing">
+    <section class="block fares" id="pricing">
       <div class="container">
         <div class="section-head">
-          <h2>Simple pricing</h2>
-          <p>Hushblock is free forever for the essentials. Go Pro when you’re ready to get serious.</p>
+          <h2>Fares</h2>
+          <p>The free plan stays free. One Pro ticket covers every platform, on up to 4 devices.</p>
         </div>
         <div class="prices">
           <div class="price">
             <h3>Free</h3>
             <div class="amt">$0</div>
+            <p class="muted">For as long as you like.</p>
             <ul><li>Block up to 5 sites (and 3 apps on Windows &amp; Mac)</li><li>Unlimited focus sessions</li><li>3 learning goals a day</li><li>1 schedule</li><li>7 days of stats</li></ul>
             <a class="btn ghost" href="#get">Download free</a>
           </div>
@@ -190,59 +258,58 @@
             <h3>Pro yearly</h3>
             <div class="amt"><span class="js-price-year">$29.99</span> <small>/ year</small></div>
             <p class="muted">That’s about <span class="js-price-year-mo">$2.50</span> a month.</p>
-            <ul><li>Everything in Free</li><li>Windows, Mac &amp; iPhone apps + extension, 4 devices</li><li>Strict mode & allowlist mode</li><li>Unlimited sites, schedules, limits</li><li>Unlimited learning goals with AI quizzes</li><li>Keywords, password, 90-day history</li></ul>
+            <ul><li>Everything in Free</li><li>Windows, Mac &amp; iPhone apps + extension, 4 devices</li><li>Strict mode and allowlist mode</li><li>Unlimited sites, schedules, limits</li><li>Unlimited learning goals with AI quizzes</li><li>Keywords, password, 90-day history</li></ul>
             <a class="btn primary js-buy-year" href="#pricing">Get Pro yearly</a>
           </div>
           <div class="price">
             <h3>Pro monthly</h3>
             <div class="amt"><span class="js-price-month">$4.99</span> <small>/ month</small></div>
             <p class="muted">Cancel anytime.</p>
-            <ul><li>Everything in Pro</li><li>Billed monthly</li><li>Cancel anytime</li></ul>
+            <ul><li>Everything in Pro yearly</li><li>Billed monthly</li></ul>
             <a class="btn ghost js-buy-month" href="#pricing">Get Pro monthly</a>
           </div>
         </div>
-        <p class="small-note" style="text-align:center;margin-top:18px">Prices include tax. After paying, sign in with the same email and Pro turns on everywhere. Payments are handled by Dodo Payments, our Merchant of Record.</p>
+        <p class="small-note">Prices include tax. After paying, sign in with the same email and Pro turns on everywhere. Payments are handled by Dodo Payments, our Merchant of Record.</p>
       </div>
     </section>
 
-    <section class="block" id="desktop" style="padding-top:20px">
+    <section class="block" id="desktop">
       <div class="container">
         <div class="split">
           <div class="text">
-            <span class="eyebrow" style="align-self:flex-start"><b>New</b> Hushblock for Windows &amp; Mac</span>
-            <h3>Block apps too — not just websites</h3>
+            <h3>Blocks programs as well as websites</h3>
             <p>Steam, Discord, Telegram, games and launchers close the moment they open. Websites are blocked in every browser on your computer. Same focus timer, schedules and Pro license.</p>
             <ul class="ticks"><li>Blocks any program on Windows and Mac</li><li>Daily time limits and strict mode</li><li>Same account and Pro license everywhere</li></ul>
-            <div class="cta-row" style="justify-content:flex-start"><a class="btn primary" href="desktop/">Get the desktop app</a></div>
+            <div class="cta-row"><a class="btn primary" href="desktop/">Get the desktop app</a></div>
           </div>
           <div class="shot"><img src="img/win-picker.webp" alt="Choosing apps to block in Hushblock for Windows" width="1400" height="942" loading="lazy" /></div>
         </div>
       </div>
     </section>
 
-    <section class="block" id="faq" style="padding-top:20px">
+    <section class="block" id="faq">
       <div class="container">
         <div class="section-head"><h2>Questions</h2></div>
         <div class="faq">
           <details><summary>Which version should I use?</summary><p>On a Windows PC, download the <a href="desktop/">Windows app</a>; on a Mac, the <a href="desktop/#mac">Mac app</a>. Both block apps and websites everywhere. On an iPhone, get the <a class="js-ios" href="https://apps.apple.com/app/id6844083822" target="_blank" rel="noopener">iPhone app</a> from the App Store. On a Chromebook or a computer where you can’t install apps, use the browser extension. You can use them together; one Pro plan covers up to 4 devices.</p></details>
           <details><summary>Is there an iPhone app?</summary><p>Yes. <a class="js-ios" href="https://apps.apple.com/app/id6844083822" target="_blank" rel="noopener">Hushblock for iPhone</a> is free on the App Store and needs iOS 17 or later. It blocks the apps you choose with Apple’s Screen Time, and opening a blocked app costs 3 correct flashcards for a 5-minute break. Pro bought on this site works on iPhone too: sign in to your account in the app. There is no Android app yet.</p></details>
-          <details><summary>Is Hushblock really free?</summary><p>Yes. Blocking up to 5 sites, unlimited focus sessions, one schedule, one daily limit and a week of stats are free forever. Pro unlocks strict mode, unlimited blocking and more.</p></details>
+          <details><summary>Is Hushblock really free?</summary><p>Yes. Blocking up to 5 sites, unlimited focus sessions, one schedule, one daily limit and a week of stats are free forever. Pro adds strict mode, unlimited blocking and more.</p></details>
           <details><summary>Does Hushblock see or sell my browsing data?</summary><p>No. Your block list, browsing time and statistics are stored only in your browser. Hushblock has no servers that receive this data, and there are no ads or analytics. Read the <a href="privacy.html">privacy policy</a>.</p></details>
-          <details><summary>Can I block only YouTube Shorts?</summary><p>Yes. Add <b>youtube.com/shorts</b> to your block list — the rest of YouTube keeps working.</p></details>
-          <details><summary>What happens when I try to open a blocked site?</summary><p>You’ll see a calm block page with a short motivational line and your progress for today. If you allow it, you can get in for a few minutes after a short breathing pause — unless strict mode is on.</p></details>
-          <details><summary>Can I stop myself from turning it off?</summary><p>With Pro, strict mode locks your session: no stopping early, no pausing, no unblocking. You can also protect your settings with a password — ask a friend to set it.</p></details>
+          <details><summary>Can I block only YouTube Shorts?</summary><p>Yes. Add <b>youtube.com/shorts</b> to your block list and the rest of YouTube keeps working.</p></details>
+          <details><summary>What happens when I try to open a blocked site?</summary><p>You’ll see a block page with a short line of encouragement and your progress for today. If you allow it, you can get in for a few minutes after a short breathing pause, unless strict mode is on.</p></details>
+          <details><summary>Can I stop myself from turning it off?</summary><p>With Pro, strict mode locks your session: it can’t be stopped, paused or unblocked early. You can also protect your settings with a password. Ask a friend to set it.</p></details>
           <details><summary>How do I cancel Pro?</summary><p>Open the extension’s Settings → Your plan → Manage subscription, or go straight to the <a class="js-portal" href="#">customer portal</a> and sign in with the email you used to pay. You keep Pro until the end of the period you paid for.</p></details>
-          <details><summary>I bought Pro — how do I activate it?</summary><p>If Hushblock is installed in the browser you paid in, Pro switches on by itself. Otherwise <a href="account/">sign in to your account</a> with the email you paid with and press Activate for your device — or paste the license key from your receipt email in Hushblock → Pro. Pro works on up to 4 devices.</p></details>
-          <details><summary>Which browsers does the extension work in?</summary><p>Chrome, Edge and Firefox — get it from the <a class="js-store-chrome" href="#get">Chrome Web Store</a> (also works in Brave, Arc and Opera), <a class="js-store-edge" href="#get">Edge Add-ons</a> or <a class="js-store-firefox" href="#get">Firefox Add-ons</a>. The Windows and Mac apps block websites in every browser, including Safari.</p></details>
+          <details><summary>I bought Pro. How do I activate it?</summary><p>If Hushblock is installed in the browser you paid in, Pro switches on by itself. Otherwise <a href="account/">sign in to your account</a> with the email you paid with and press Activate for your device, or paste the license key from your receipt email in Hushblock → Pro. Pro works on up to 4 devices.</p></details>
+          <details><summary>Which browsers does the extension work in?</summary><p>Chrome, Edge and Firefox. Get it from the <a class="js-store-chrome" href="#get">Chrome Web Store</a> (also works in Brave, Arc and Opera), <a class="js-store-edge" href="#get">Edge Add-ons</a> or <a class="js-store-firefox" href="#get">Firefox Add-ons</a>. The Windows and Mac apps block websites in every browser, including Safari.</p></details>
         </div>
       </div>
     </section>
 
     <section class="block">
       <div class="container final">
-        <img src="img/logo.svg" alt="" width="72" height="72" />
-        <h2>Your focus, back in 30 seconds.</h2>
-        <div class="cta-row"><a class="btn primary js-dl-win js-final-dl" href="desktop/">Download for Windows</a><a class="btn ghost" href="#get">Other devices</a></div>
+        <hush-mascot class="hush-lg" mood="sleep"></hush-mascot>
+        <h2>Hush is asleep. So are your apps.</h2>
+        <div class="cta-row"><a class="btn primary js-dl-win js-final-dl" href="desktop/">Download for Windows</a><a class="btn ghost" href="#get">All platforms</a></div>
       </div>
     </section>
   </main>
@@ -250,9 +317,9 @@
   <footer>
     <div class="container">
       <span>© <span class="js-year">2026</span> Hushblock</span>
-      <nav>
+      <nav aria-label="Footer">
         <a href="privacy.html">Privacy</a>
-        <a href="terms.html">Terms & refunds</a>
+        <a href="terms.html">Terms &amp; refunds</a>
         <a href="desktop/">Desktop apps</a>
         <a class="js-ios" href="https://apps.apple.com/app/id6844083822" target="_blank" rel="noopener">iPhone app</a>
         <a href="account/">Account</a>
@@ -270,8 +337,10 @@
     </div>
   </footer>
 
-  <script src="site-config.js?v=20261221"></script>
-  <script src="site.js?v=20261221"></script>
+  <script src="site-config.js?v=20261221b"></script>
+  <script src="site.js?v=20261221b"></script>
   <script src="theme.js" defer></script>
+  <script src="hush.js?v=20261221b" defer></script>
+  <script src="home.js?v=20261221b" defer></script>
 </body>
 </html>

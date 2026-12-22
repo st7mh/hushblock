@@ -398,3 +398,7 @@ footer .badges img { display: block; height: auto; }
   html { scroll-behavior: auto; }
   .btn, .gate-opt { transition: none; }
 }
+
+/* Russian page: the two labels that live in CSS */
+:lang(ru) .pro-band::before { content: 'Строгая линия'; }
+:lang(ru) .fares .price.best h3::after { content: 'Дешевле за месяц'; }

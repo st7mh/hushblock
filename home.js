@@ -40,6 +40,21 @@
     ['Vietnam', 'Hanoi', 'Ho Chi Minh City', 'Da Nang'],
     ['Pakistan', 'Islamabad', 'Karachi', 'Lahore'],
   ];
+  var RU = document.documentElement.lang === 'ru';
+  function t(en, ru) { return RU ? ru : en; }
+  // On the Russian page the country is in the genitive, for "столица ...".
+  if (RU) DECK = [
+    ['Австралии', 'Канберра', 'Сидней', 'Мельбурн'],
+    ['Канады', 'Оттава', 'Торонто', 'Ванкувер'],
+    ['Турции', 'Анкара', 'Стамбул', 'Измир'],
+    ['Бразилии', 'Бразилиа', 'Рио-де-Жанейро', 'Сан-Паулу'],
+    ['Швейцарии', 'Берн', 'Цюрих', 'Женева'],
+    ['Новой Зеландии', 'Веллингтон', 'Окленд', 'Крайстчерч'],
+    ['Марокко', 'Рабат', 'Касабланка', 'Марракеш'],
+    ['Нигерии', 'Абуджа', 'Лагос', 'Кано'],
+    ['Вьетнама', 'Ханой', 'Хошимин', 'Дананг'],
+    ['Пакистана', 'Исламабад', 'Карачи', 'Лахор'],
+  ];
   var FARE = 3;
   var queue, paid, busy, timer;
 
@@ -49,10 +64,10 @@
   }
   function setPunch() {
     holes.forEach(function (h, i) { h.classList.toggle('on', i < paid); });
-    punch.setAttribute('aria-label', paid + ' of ' + FARE + ' cards answered');
+    punch.setAttribute('aria-label', t(paid + ' of ' + FARE + ' cards answered', 'Верных карточек: ' + paid + ' из ' + FARE));
   }
   function show(card) {
-    prompt.textContent = 'What is the capital of ' + card[0] + '?';
+    prompt.textContent = t('What is the capital of ', 'Какой город столица ') + card[0] + '?';
     opts.textContent = '';
     shuffle(card.slice(1)).forEach(function (name) {
       var b = document.createElement('button');
@@ -75,7 +90,7 @@
     stub.hidden = true;
     body.hidden = false;
     gate.classList.remove('is-paid');
-    title.lastChild.textContent = 'TikTok is blocked';
+    title.lastChild.textContent = t('TikTok is blocked', 'TikTok заблокирован');
     if (first) return; // the first card is already in the markup
     if (hush && hush.react) hush.react('hello');
     show(queue[0]);
@@ -103,7 +118,7 @@
     gate.classList.add('is-paid');
     body.hidden = true;
     stub.hidden = false;
-    title.lastChild.textContent = 'TikTok is open';
+    title.lastChild.textContent = t('TikTok is open', 'TikTok открыт');
     if (hush && hush.react) hush.react('cheer');
     burst();
     var left = 300;
@@ -126,7 +141,7 @@
       setPunch();
       queue.shift();
       msg.className = 'gate-msg ok';
-      msg.textContent = paid < FARE ? 'Correct. ' + (FARE - paid) + ' to go.' : 'Correct. Fare paid.';
+      msg.textContent = paid < FARE ? t('Correct. ' + (FARE - paid) + ' to go.', 'Верно. Осталось: ' + (FARE - paid) + '.') : t('Correct. Fare paid.', 'Верно. Проезд оплачен.');
       if (hush && hush.react && paid < FARE) hush.react('cheer', 900);
       setTimeout(function () { if (paid >= FARE) pay(); else { msg.textContent = ''; show(queue[0]); } }, still ? 500 : 800);
     } else {
@@ -134,7 +149,7 @@
       // In the app a miss ends the attempt; here the card goes to the back so you can keep trying.
       queue.push(queue.shift());
       msg.className = 'gate-msg no';
-      msg.textContent = 'It’s ' + card[1] + '. On your phone, a miss means no break.';
+      msg.textContent = t('It’s ' + card[1] + '. On your phone, a miss means no break.', 'Это ' + card[1] + '. В телефоне за ошибку перерыва не будет.');
       if (hush && hush.react) hush.react('oops', 1700);
       setTimeout(function () { msg.textContent = ''; show(queue[0]); }, still ? 1400 : 1900);
     }

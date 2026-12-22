@@ -1,6 +1,8 @@
 (function () {
   const S = window.SITE || {};
   const all = (sel) => document.querySelectorAll(sel);
+  const RU = document.documentElement.lang === 'ru';
+  const t = (en, ru) => (RU ? ru : en);
   all('.js-store').forEach((a) => {
     if (S.storeUrl) {
       a.href = S.storeUrl;
@@ -23,7 +25,7 @@
       a.href = M.url;
       a.setAttribute('download', '');
       const span = a.querySelector('span');
-      if (span) span.textContent = 'Download free for Mac';
+      if (span) span.textContent = t('Download free for Mac', 'Скачать бесплатно для Mac');
       const svg = document.querySelector('.js-mac-card .get-ic svg');
       const old = a.querySelector('svg');
       if (svg && old) old.replaceWith(svg.cloneNode(true));
@@ -51,8 +53,8 @@
         const old = a.querySelector('svg');
         if (svg && old) old.replaceWith(svg.cloneNode(true));
       };
-      all('.js-hero-dl').forEach((a) => toStore(a, 'Get it free on the App Store'));
-      all('.js-final-dl').forEach((a) => toStore(a, 'Get it on the App Store'));
+      all('.js-hero-dl').forEach((a) => toStore(a, t('Get it free on the App Store', 'Скачать бесплатно в App Store')));
+      all('.js-final-dl').forEach((a) => toStore(a, t('Get it on the App Store', 'Открыть в App Store')));
       const grid = document.querySelector('.get-grid');
       const card = document.querySelector('.js-ios-card');
       if (grid && card) {
@@ -72,12 +74,12 @@
       a.href = stores[k];
       a.target = '_blank';
       a.rel = 'noopener';
-      a.textContent = 'Add to ' + names[k];
+      a.textContent = t('Add to ', 'Добавить в ') + names[k];
       box.append(a);
     });
   });
-  all('.js-ext-tag').forEach((el) => (el.textContent = live.length ? 'Available now' : 'In review'));
-  all('.js-ext-note').forEach((el) => (el.textContent = stores.chrome ? 'Works in Brave, Arc and Opera too.' : 'Chrome Web Store version is coming soon.'));
+  all('.js-ext-tag').forEach((el) => (el.textContent = live.length ? t('Available now', 'Уже доступно') : t('In review', 'На проверке')));
+  all('.js-ext-note').forEach((el) => (el.textContent = stores.chrome ? t('Works in Brave, Arc and Opera too.', 'Работает и в Brave, Arc, Opera.') : 'Chrome Web Store version is coming soon.'));
   ['edge', 'firefox', 'chrome'].forEach((k) => all('.js-store-' + k).forEach((a) => {
     if (stores[k]) { a.href = stores[k]; a.target = '_blank'; a.rel = 'noopener'; }
   }));
@@ -87,9 +89,9 @@
     const raw = ref && localStorage.getItem('sb-' + ref + '-auth-token');
     const email = raw && (JSON.parse(raw).user || {}).email;
     if (email) {
-      all('.nav-signin').forEach((a) => { a.textContent = 'Your account'; a.title = email; });
-      all('.js-acct-text').forEach((el) => { el.innerHTML = ''; const b = document.createElement('b'); b.textContent = 'Signed in as ' + email + '.'; el.append(b, ' Open your account to turn on Pro in every app.'); });
-      all('.js-acct-btn').forEach((a) => (a.textContent = 'Your account'));
+      all('.nav-signin').forEach((a) => { a.textContent = t('Your account', 'Мой аккаунт'); a.title = email; });
+      all('.js-acct-text').forEach((el) => { el.innerHTML = ''; const b = document.createElement('b'); b.textContent = t('Signed in as ', 'Ты вошёл как ') + email + '.'; el.append(b, t(' Open your account to turn on Pro in every app.', ' Открой аккаунт, чтобы включить Pro во всех приложениях.')); });
+      all('.js-acct-btn').forEach((a) => (a.textContent = t('Your account', 'Мой аккаунт')));
     }
   } catch (e) { /* storage blocked: keep "Sign in" */ }
   all('.js-notify-mac').forEach((a) => S.email && (a.href = 'mailto:' + S.email + '?subject=' + encodeURIComponent('Notify me: Hushblock for Mac') + '&body=' + encodeURIComponent('Please email me when Hushblock for Mac is available.')));
@@ -151,15 +153,15 @@
       const b = document.createElement('b');
       b.textContent = code;
       b.style.cssText = 'font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.02em';
-      text.append('Your promo code ', b, ' gives 20% off your first month of Pro monthly. Enter it at checkout under “Have a discount code?”.');
+      text.append(t('Your promo code ', 'Твой промокод '), b, t(' gives 20% off your first month of Pro monthly. Enter it at checkout under “Have a discount code?”.', ' даёт скидку 20% на первый месяц Pro. Введи его при оплате в поле для промокода.'));
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'btn ghost sm';
-      btn.textContent = 'Copy code';
+      btn.textContent = t('Copy code', 'Скопировать');
       btn.addEventListener('click', () => {
-        const done = () => { btn.textContent = 'Copied'; setTimeout(() => (btn.textContent = 'Copy code'), 1800); };
-        if (navigator.clipboard) navigator.clipboard.writeText(code).then(done, () => window.prompt('Copy your code:', code));
-        else window.prompt('Copy your code:', code);
+        const done = () => { btn.textContent = t('Copied', 'Скопировано'); setTimeout(() => (btn.textContent = t('Copy code', 'Скопировать')), 1800); };
+        if (navigator.clipboard) navigator.clipboard.writeText(code).then(done, () => window.prompt(t('Copy your code:', 'Скопируй код:'), code));
+        else window.prompt(t('Copy your code:', 'Скопируй код:'), code);
       });
       note.append(text, btn);
       prices.parentNode.insertBefore(note, prices);

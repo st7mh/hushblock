@@ -35,9 +35,9 @@ window.SITE = {
       version: '1.1.2',
       url: 'https://hushblock.app/download/Hushblock-mac.zip',
       size: '6.4 MB',
-      sha256: 'c57892bd71a37e59029fc6fe6b9d2b92005c547522e67451effd54a4e83fd527',
+      sha256: 'ac3e75543304a047a0b04504bf8a5994b311fa41ac03486e1fe24778415d800d',
     },
-    sha256: '1b20d20fbf68949d95fe7543d79abbced2d529d8705960c0e1fc6ff03b95b021',
+    sha256: 'c1f8d824c800f0dca12f9f2ab328679761e03866036de1d093208645250eb33f',
   },
   // Where customers manage or cancel their subscription
   portalUrl: 'https://customer.dodopayments.com/login/bus_0NUrZESLEBLpA1DuJyvEQ',

@@ -1,0 +1,27 @@
+name: Mac check
+on:
+  push:
+    branches: [mac-check]
+permissions:
+  contents: write
+jobs:
+  run:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash check.sh
+      - name: Keep the pictures
+        if: always()
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir ../result && cp -R out ../result/ && cd ../result && git init -q -b result .
+          git config user.name "Mac check"
+          git config user.email "mac-check@users.noreply.github.com"
+          git add out && git commit -qm "Results from ${{ matrix.os }}"
+          git push "https://x-access-token:$TOKEN@github.com/${{ github.repository }}" "HEAD:refs/heads/mac-check-${{ matrix.os }}-${{ github.run_number }}"

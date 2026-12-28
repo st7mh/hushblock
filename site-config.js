@@ -8,9 +8,11 @@ window.SITE = {
     edge: 'https://microsoftedge.microsoft.com/addons/detail/gakneiepmaeffhdfcacgcjfiakiibmfn',
     firefox: 'https://addons.mozilla.org/firefox/addon/hushblock/',
   },
-  // iPhone app on the App Store
+  // iPhone and iPad app on the App Store
   ios: {
     url: 'https://apps.apple.com/app/id6844083822',
+    // Set to true once version 1.3 is live: iPhone visitors then see the new demo with "Sure" and "Not sure".
+    bets: false,
   },
   // Support email shown on the site and in the privacy policy
   email: 'grytsaims@gmail.com',
@@ -28,7 +30,7 @@ window.SITE = {
   supabaseKey: 'sb_publishable_pBCLKvw2ohvGkEjI6Ql_Tg_axI4vplc',
   // Windows app download (the installer lives in the download/ folder of this site)
   desktop: {
-    version: '1.1.2',
+    version: '1.2.0',
     windowsUrl: 'https://hushblock.app/download/Hushblock-Setup.exe',
     size: '2.7 MB',
     mac: {
@@ -37,7 +39,7 @@ window.SITE = {
       size: '6.4 MB',
       sha256: 'ac3e75543304a047a0b04504bf8a5994b311fa41ac03486e1fe24778415d800d',
     },
-    sha256: 'c1f8d824c800f0dca12f9f2ab328679761e03866036de1d093208645250eb33f',
+    sha256: 'fc8f350c37366a677c96df6322b61fdb928ebf21b1c5c08530a0840edac5d79c',
   },
   // Where customers manage or cancel their subscription
   portalUrl: 'https://customer.dodopayments.com/login/bus_0NUrZESLEBLpA1DuJyvEQ',

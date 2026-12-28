@@ -34,10 +34,10 @@ window.SITE = {
     windowsUrl: 'https://hushblock.app/download/Hushblock-Setup.exe',
     size: '2.7 MB',
     mac: {
-      version: '1.1.2',
+      version: '1.2.0',
       url: 'https://hushblock.app/download/Hushblock-mac.zip',
-      size: '6.4 MB',
-      sha256: 'ac3e75543304a047a0b04504bf8a5994b311fa41ac03486e1fe24778415d800d',
+      size: '6.2 MB',
+      sha256: 'db1f1f95ec42bde83492450b4b61cd805cc857da32f42f62401d27a28ba1e05c',
     },
     sha256: 'fc8f350c37366a677c96df6322b61fdb928ebf21b1c5c08530a0840edac5d79c',
   },

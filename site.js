@@ -19,7 +19,10 @@
   const M = D.mac || {};
   if (M.url) all('.js-dl-mac').forEach((a) => { a.href = M.url; a.setAttribute('download', ''); });
   // Mac visitors get the Mac download as the main button and card.
-  const onMac = /Mac/i.test(navigator.platform || '') && !/iPhone|iPad/.test(navigator.userAgent);
+  // An iPad calls itself a Mac, but has a touch screen.
+  const macLike = /Mac/i.test(navigator.platform || '');
+  const onIOS = /iPhone|iPod|iPad/.test(navigator.userAgent) || (macLike && navigator.maxTouchPoints > 1);
+  const onMac = macLike && !onIOS;
   if (onMac && M.url) {
     all('.js-hero-dl').forEach((a) => {
       a.href = M.url;
@@ -37,11 +40,11 @@
       grid.querySelectorAll('.get-card').forEach((c, i) => c.classList.toggle('main', i === 0));
     }
   }
-  // iPhone app: App Store links everywhere, and iPhone visitors get it as the main button and card.
+  // iPhone and iPad app: App Store links everywhere, and visitors on them get it as the main button and card.
   const IOS = (S.ios || {}).url;
   if (IOS) {
     all('.js-ios').forEach((a) => { a.href = IOS; a.target = '_blank'; a.rel = 'noopener'; });
-    if (/iPhone|iPod/.test(navigator.userAgent)) {
+    if (onIOS) {
       const toStore = (a, label) => {
         a.href = IOS;
         a.removeAttribute('download');

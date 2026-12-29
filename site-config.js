@@ -37,7 +37,7 @@ window.SITE = {
       version: '1.2.0',
       url: 'https://hushblock.app/download/Hushblock-mac.zip',
       size: '6.2 MB',
-      sha256: 'db1f1f95ec42bde83492450b4b61cd805cc857da32f42f62401d27a28ba1e05c',
+      sha256: '415b8393e3a03bae7f5846d42c915c85a3c92ebef886fada42491e6c453100de',
     },
     sha256: 'fc8f350c37366a677c96df6322b61fdb928ebf21b1c5c08530a0840edac5d79c',
   },

@@ -1,0 +1,16 @@
+18:32:20 cliclick: /usr/local/bin/cliclick
+18:32:20 macOS 15.8.3 x86_64
+18:32:21 codesign --verify exit code: 0
+18:32:21 version in Finder: 1.2.0
+18:32:33 app runs after the first start: yes
+hushblock.log
+instance.json
+18:32:46 app runs with cards: yes
+18:32:52 blocked Calculator still open: yes
+18:32:53 in front after the block: Calculator
+18:32:54 window: 440, 66, 1040, 808
+18:32:54 click at: 960 504
+18:32:56 in front after a click on the field: Hushblock
+18:33:15 in front after the break started: Hushblock
+18:33:22 Calculator open during the break: yes
+break ends in -29976153.4 min

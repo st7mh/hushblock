@@ -1,0 +1,33 @@
+18:33:23 == new: version 1.2.0
+18:33:29 new start 1: open exit 0, came up yes, running after 5 s no, stopped in 0.15s, stderr 29361 bytes
+18:33:35 new start 2: open exit 0, came up yes, running after 5 s yes, stopped in 0.39s, stderr 0 bytes
+18:33:41 new start 3: open exit 0, came up yes, running after 5 s no, stopped in 0.14s, stderr 29241 bytes
+18:33:47 new start 4: open exit 0, came up yes, running after 5 s yes, stopped in 0.2s, stderr 0 bytes
+18:33:53 new start 5: open exit 0, came up yes, running after 5 s no, stopped in 0.18s, stderr 29219 bytes
+18:34:00 new start 6: open exit 0, came up yes, running after 5 s yes, stopped in 0.59s, stderr 0 bytes
+18:34:05 new start 7: open exit 0, came up yes, running after 5 s no, stopped in 0.15s, stderr 29237 bytes
+18:34:11 new start 8: open exit 0, came up yes, running after 5 s yes, stopped in 0.19s, stderr 0 bytes
+18:34:17 new start 9: open exit 0, came up yes, running after 5 s yes, stopped in 0.19s, stderr 0 bytes
+18:34:23 new start 10: open exit 0, came up yes, running after 5 s yes, stopped in 0.18s, stderr 0 bytes
+18:34:29 new start 11: open exit 0, came up yes, running after 5 s yes, stopped in 0.17s, stderr 0 bytes
+18:34:35 new start 12: open exit 0, came up yes, running after 5 s yes, stopped in 0.16s, stderr 0 bytes
+18:34:35 new: 8 of 12 starts stayed up
+18:34:35 == old: version 1.1.2
+18:34:41 old start 1: open exit 0, came up yes, running after 5 s yes, stopped in 0.16s, stderr 0 bytes
+18:34:47 old start 2: open exit 0, came up yes, running after 5 s yes, stopped in 0.2s, stderr 0 bytes
+18:34:53 old start 3: open exit 0, came up yes, running after 5 s yes, stopped in 0.2s, stderr 0 bytes
+18:34:58 old start 4: open exit 0, came up yes, running after 5 s yes, stopped in 0.15s, stderr 0 bytes
+18:35:04 old start 5: open exit 0, came up yes, running after 5 s yes, stopped in 0.17s, stderr 0 bytes
+18:35:10 old start 6: open exit 0, came up yes, running after 5 s yes, stopped in 0.18s, stderr 0 bytes
+18:35:15 old start 7: open exit 0, came up yes, running after 5 s yes, stopped in 0.19s, stderr 0 bytes
+18:35:21 old start 8: open exit 0, came up yes, running after 5 s yes, stopped in 0.18s, stderr 0 bytes
+18:35:27 old start 9: open exit 0, came up yes, running after 5 s yes, stopped in 0.47s, stderr 0 bytes
+18:35:33 old start 10: open exit 0, came up yes, running after 5 s yes, stopped in 0.18s, stderr 0 bytes
+18:35:39 old start 11: open exit 0, came up yes, running after 5 s yes, stopped in 0.15s, stderr 0 bytes
+18:35:44 old start 12: open exit 0, came up yes, running after 5 s yes, stopped in 0.15s, stderr 0 bytes
+18:35:44 old: 12 of 12 starts stayed up
+total 32
+drwxrwx---   4 runner  _analyticsusers    128 Dec 15 04:57 .
+drwxr-xr-x@ 13 runner  staff              416 Dec 29 18:31 ..
+-rw-------@  1 runner  _analyticsusers  14796 Dec 15 04:50 localspeechrecognition-2026-12-15-045058.ips
+drwxrwx---   2 runner  _analyticsusers     64 Dec 15 04:57 Retired

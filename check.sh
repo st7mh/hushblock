@@ -24,8 +24,9 @@ P
 open $A; sleep 9; shot 2-home; say "app runs with cards: $(runs Hushblock)"
 open -a Calculator; sleep 6; say "blocked Calculator still open: $(runs Calculator)"; say "in front after the block: $(front)"; shot 3-blocked
 # a person would click the answer field
-W=$(osascript -e 'tell application "Finder" to get bounds of window of desktop' 2>>out/osascript.txt); say "screen: $W"
-click 512 389; sleep 1.5; say "in front after a click on the field: $(front)"; shot 3-clicked
+W=$(osascript -e 'tell application "System Events" to tell process "Hushblock" to get {position, size} of window 1' 2>>out/osascript.txt); say "window: $W"
+read -r CX CY <<< "$(echo "$W" | tr -d ' ' | awk -F, 'NF==4{printf "%d %d", $1+$3/2, $2+$4/2+34}')"; say "click at: $CX $CY"
+click "$CX" "$CY"; sleep 1.5; say "in front after a click on the field: $(front)"; shot 3-clicked
 for i in 1 2 3; do keys yes; sleep 1; enter; sleep 1; [ $i = 1 ] && shot 4-right; enter; sleep 1.5; done
 shot 5-earned; enter; sleep 2; shot 6-break
 say "in front after the break started: $(front)"; open -a Calculator; sleep 6; say "Calculator open during the break: $(runs Calculator)"; shot 7-calculator

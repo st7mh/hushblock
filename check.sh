@@ -5,8 +5,9 @@ shot() { screencapture -x "out/$1.png"; }
 keys() { osascript -e "tell application \"System Events\" to keystroke \"$1\"" 2>>out/osascript.txt; }
 enter() { osascript -e 'tell application "System Events" to key code 36' 2>>out/osascript.txt; }
 front() { osascript -e 'tell application "System Events" to get name of first process whose frontmost is true' 2>>out/osascript.txt; }
-click() { osascript -e "tell application \"System Events\" to click at {$1, $2}" >>out/osascript.txt 2>&1; }
+click() { cliclick -w 150 "m:$1,$2" "c:$1,$2" >>out/cliclick.txt 2>&1; }  # a real mouse click
 runs() { pgrep -x "$1" >/dev/null && echo yes || echo no; }
+brew install -q cliclick >out/brew.txt 2>&1; say "cliclick: $(command -v cliclick)"
 say "macOS $(sw_vers -productVersion) $(uname -m)"
 ditto -x -k Hushblock-mac.zip /Applications
 codesign --verify --deep --strict --verbose=4 $A > out/codesign.txt 2>&1; say "codesign --verify exit code: $?"

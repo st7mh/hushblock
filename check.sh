@@ -4,6 +4,8 @@ say() { echo "$(date +%T) $*" | tee -a out/steps.txt; }
 shot() { screencapture -x "out/$1.png"; }
 keys() { osascript -e "tell application \"System Events\" to keystroke \"$1\"" 2>>out/osascript.txt; }
 enter() { osascript -e 'tell application "System Events" to key code 36' 2>>out/osascript.txt; }
+front() { osascript -e 'tell application "System Events" to get name of first process whose frontmost is true' 2>>out/osascript.txt; }
+click() { osascript -e "tell application \"System Events\" to click at {$1, $2}" >>out/osascript.txt 2>&1; }
 runs() { pgrep -x "$1" >/dev/null && echo yes || echo no; }
 say "macOS $(sw_vers -productVersion) $(uname -m)"
 ditto -x -k Hushblock-mac.zip /Applications
@@ -20,10 +22,13 @@ s['schedules'] = [{'id': 'b1', 'name': open('book.txt', encoding='utf-8').read()
 json.dump(d, open(p, 'w'), ensure_ascii=False)
 P
 open $A; sleep 9; shot 2-home; say "app runs with cards: $(runs Hushblock)"
-open -a Calculator; sleep 6; say "blocked Calculator still open: $(runs Calculator)"; shot 3-blocked
+open -a Calculator; sleep 6; say "blocked Calculator still open: $(runs Calculator)"; say "in front after the block: $(front)"; shot 3-blocked
+# a person would click the answer field
+W=$(osascript -e 'tell application "Finder" to get bounds of window of desktop' 2>>out/osascript.txt); say "screen: $W"
+click 512 389; sleep 1.5; say "in front after a click on the field: $(front)"; shot 3-clicked
 for i in 1 2 3; do keys yes; sleep 1; enter; sleep 1; [ $i = 1 ] && shot 4-right; enter; sleep 1.5; done
 shot 5-earned; enter; sleep 2; shot 6-break
-open -a Calculator; sleep 6; say "Calculator open during the break: $(runs Calculator)"; shot 7-calculator
+say "in front after the break started: $(front)"; open -a Calculator; sleep 6; say "Calculator open during the break: $(runs Calculator)"; shot 7-calculator
 python3 - "$D/data.json" <<'P' | tee -a out/steps.txt
 import json, sys, time
 d = json.load(open(sys.argv[1])); pre = 'hushblock:cards:1:'

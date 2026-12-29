@@ -1,0 +1,18 @@
+18:47:28 cliclick: /opt/homebrew/bin/cliclick
+18:47:28 macOS 26.7.3 arm64
+18:47:28 codesign --verify exit code: 0
+18:47:28 version in Finder: 1.2.0
+18:47:41 app runs after the first start: yes
+data.json
+hushblock.log
+instance.json
+18:47:53 app runs with cards: yes
+18:47:59 blocked Calculator still open: no
+18:48:00 in front after the block: Finder
+18:48:00 window: 0, 39, 1024, 642
+18:48:00 click at: 512 394
+18:48:02 in front after a click on the field: Hushblock
+18:48:17 in front after the break started: Hushblock
+18:48:23 Calculator open during the break: yes
+cards saved by the app: revision 5 | answered 3 of 8 | today {'2026-12-29': {'c': 3, 'ok': 3, 'su': 3, 'sr': 3, 'uu': 0, 'ur': 0, 'e': 360}}
+break ends in 5.9 min

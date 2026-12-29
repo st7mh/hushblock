@@ -11,10 +11,11 @@ jobs:
       matrix:
         os: [macos-26, macos-15-intel]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 12
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
       - run: bash check.sh
+      - run: bash starts.sh
       - name: Keep the pictures
         if: always()
         env:

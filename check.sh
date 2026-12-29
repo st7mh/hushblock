@@ -13,8 +13,8 @@ ditto -x -k Hushblock-mac.zip /Applications
 codesign --verify --deep --strict --verbose=4 $A > out/codesign.txt 2>&1; say "codesign --verify exit code: $?"
 codesign -dvv $A >> out/codesign.txt 2>&1
 say "version in Finder: $(defaults read $A/Contents/Info CFBundleShortVersionString)"
-open $A; sleep 12; say "app runs after the first start: $(runs Hushblock)"; shot 1-first-run
-pkill -x Hushblock; sleep 2; ls "$D" | tee -a out/steps.txt
+open --stderr out/first.err $A; sleep 12; say "app runs after the first start: $(runs Hushblock)"; shot 1-first-run
+pkill -x Hushblock; for _ in $(seq 40); do pgrep -x Hushblock >/dev/null || break; sleep 0.25; done; sleep 1; ls "$D" | tee -a out/steps.txt
 python3 - "$D/data.json" <<'P'
 import json, sys
 p = sys.argv[1]; d = json.load(open(p)); s = d['settings']
@@ -22,7 +22,7 @@ s['onboarded'] = True; s['mode'] = 'always'; s['apps'] = [{'id': 'c1', 'name': '
 s['schedules'] = [{'id': 'b1', 'name': open('book.txt', encoding='utf-8').read(), 'days': [1], 'start': '00:00', 'end': '00:01', 'on': False}]
 json.dump(d, open(p, 'w'), ensure_ascii=False)
 P
-open $A; sleep 9; shot 2-home; say "app runs with cards: $(runs Hushblock)"
+open --stderr out/second.err $A; sleep 9; shot 2-home; say "app runs with cards: $(runs Hushblock)"
 open -a Calculator; sleep 6; say "blocked Calculator still open: $(runs Calculator)"; say "in front after the block: $(front)"; shot 3-blocked
 # a person would click the answer field
 W=$(osascript -e 'tell application "System Events" to tell process "Hushblock" to get {position, size} of window 1' 2>>out/osascript.txt); say "window: $W"

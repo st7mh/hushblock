@@ -1,0 +1,33 @@
+18:48:37 fixed: version 1.2.0, 415b8393e3a0
+18:48:38 before: version 1.2.0, db1f1f95ec42
+18:48:39 published: version 1.1.2, ac3e75543304
+18:49:00 fixed-1-first: running after 6 s: yes, error text 0 bytes
+18:49:14 before-1-first: running after 6 s: yes, error text 0 bytes
+18:49:26 published-1-first: running after 6 s: yes, error text 0 bytes
+18:49:36 fixed-2-cards: running after 6 s: yes, error text 0 bytes
+18:49:49 before-2-cards: running after 6 s: yes, error text 0 bytes
+18:50:02 published-2-cards: running after 6 s: yes, error text 0 bytes
+18:50:15 fixed-3-first: running after 6 s: yes, error text 0 bytes
+18:50:30 before-3-first: running after 6 s: yes, error text 0 bytes
+18:50:44 published-3-first: running after 6 s: yes, error text 0 bytes
+18:50:57 fixed-4-cards: running after 6 s: yes, error text 0 bytes
+18:51:09 before-4-cards: running after 6 s: yes, error text 0 bytes
+18:51:21 published-4-cards: running after 6 s: yes, error text 0 bytes
+18:51:35 fixed-5-first: running after 6 s: yes, error text 0 bytes
+18:51:48 before-5-first: running after 6 s: yes, error text 0 bytes
+18:52:01 published-5-first: running after 6 s: yes, error text 0 bytes
+18:52:15 fixed-6-cards: running after 6 s: yes, error text 0 bytes
+18:52:27 before-6-cards: running after 6 s: yes, error text 0 bytes
+18:52:40 published-6-cards: running after 6 s: yes, error text 0 bytes
+18:52:56 fixed-7-first: running after 6 s: yes, error text 0 bytes
+18:53:10 before-7-first: running after 6 s: yes, error text 0 bytes
+18:53:20 published-7-first: running after 6 s: yes, error text 0 bytes
+18:53:31 fixed-8-cards: running after 6 s: yes, error text 0 bytes
+18:53:43 before-8-cards: running after 6 s: yes, error text 0 bytes
+18:53:54 published-8-cards: running after 6 s: yes, error text 0 bytes
+18:54:04 fixed-9-first: running after 6 s: yes, error text 0 bytes
+18:54:16 before-9-first: running after 6 s: yes, error text 0 bytes
+18:54:30 published-9-first: running after 6 s: yes, error text 0 bytes
+18:54:30 RESULT fixed: 9 of 9 starts stayed up
+18:54:30 RESULT before: 9 of 9 starts stayed up
+18:54:30 RESULT published: 9 of 9 starts stayed up

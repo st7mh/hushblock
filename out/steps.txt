@@ -1,0 +1,12 @@
+16:14:05 macOS 15.8.3 x86_64
+16:14:05 codesign --verify exit code: 0
+16:14:05 version in Finder: 1.2.0
+16:14:17 app runs after the first start: yes
+data.json
+hushblock.log
+instance.json
+16:14:30 app runs with cards: yes
+16:14:37 blocked Calculator still open: no
+16:14:59 Calculator open during the break: no
+cards saved by the app: revision 1 | answered 0 of 8 | today {}
+break ends in -29976015.0 min

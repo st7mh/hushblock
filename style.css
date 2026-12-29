@@ -325,6 +325,10 @@ footer .badges img { display: block; height: auto; }
 .legal h2 { font-size: 22px; margin: 34px 0 10px; }
 .legal li { margin: 6px 0; }
 .legal .updated { color: var(--muted); }
+.legal h3 { font-size: 17px; margin: 22px 0 4px; }
+.legal details { margin: 6px 0 0; }
+.legal summary { cursor: pointer; font-weight: 600; }
+.legal pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--ink-2); background: var(--surface-2); border-radius: 12px; padding: 16px 18px; margin: 10px 0 0; }
 
 /* landing pages (alternatives & guides) */
 .container.narrow { max-width: 760px; }

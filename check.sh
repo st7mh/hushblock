@@ -13,7 +13,7 @@ ditto -x -k Hushblock-mac.zip /Applications
 codesign --verify --deep --strict --verbose=4 $A > out/codesign.txt 2>&1; say "codesign --verify exit code: $?"
 codesign -dvv $A >> out/codesign.txt 2>&1
 say "version in Finder: $(defaults read $A/Contents/Info CFBundleShortVersionString)"
-open --stderr out/first.err $A; sleep 12; say "app runs after the first start: $(runs Hushblock)"; shot 1-first-run
+open --stderr out/first.err $A; sleep 12; for _ in $(seq 60); do [ -s "$D/data.json" ] && break; sleep 1; done; say "app runs after the first start: $(runs Hushblock)"; shot 1-first-run
 pkill -x Hushblock; for _ in $(seq 40); do pgrep -x Hushblock >/dev/null || break; sleep 0.25; done; sleep 1; ls "$D" | tee -a out/steps.txt
 python3 - "$D/data.json" <<'P'
 import json, sys

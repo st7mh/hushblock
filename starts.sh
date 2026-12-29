@@ -1,24 +1,23 @@
-# Starts the new and the published version many times and keeps what they print when they stop.
-D="$HOME/Library/Application Support/Hushblock"; A=/Applications/Hushblock.app; mkdir -p out/starts
+# Three programs in turn, each start with a cold disk cache: which of them survive the first seconds?
+D="$HOME/Library/Application Support/Hushblock"; A=/Applications/Hushblock.app; mkdir -p out/starts /tmp/p /tmp/used
 say() { echo "$(date +%T) $*" | tee -a out/starts.txt; }
 gone() { for _ in $(seq 40); do pgrep -x Hushblock >/dev/null || return 0; sleep 0.25; done; return 1; }
-curl -sL -o old.zip https://hushblock.app/download/Hushblock-mac.zip
-for v in new old; do
-  pkill -x Hushblock; gone; [ $v = new ] && Z=Hushblock-mac.zip || Z=old.zip
-  mv $A "/tmp/before-$v.app" 2>/dev/null; ditto -x -k $Z /Applications
-  say "== $v: version $(defaults read $A/Contents/Info CFBundleShortVersionString)"
-  ok=0
-  for i in $(seq 12); do
-    open --stdout "out/starts/$v-$i.out" --stderr "out/starts/$v-$i.err" $A; r=$?
-    up=no; for _ in $(seq 24); do pgrep -x Hushblock >/dev/null && { up=yes; break; }; sleep 0.25; done
-    sleep 5; still=$(pgrep -x Hushblock >/dev/null && echo yes || echo no)
-    [ $still = yes ] && ok=$((ok+1)) || { screencapture -x "out/starts/$v-$i.png"; }
-    pkill -x Hushblock; t0=$(python3 -c 'import time;print(time.time())'); gone; w=$(python3 -c "import time;print(round(time.time()-$t0,2))")
-    say "$v start $i: open exit $r, came up $up, running after 5 s $still, stopped in ${w}s, stderr $(wc -c < out/starts/$v-$i.err | tr -d ' ') bytes"
+curl -sL -o published.zip https://hushblock.app/download/Hushblock-mac.zip
+cp Hushblock-mac.zip fixed.zip
+for v in fixed before published; do mkdir -p /tmp/p/$v; ditto -x -k $v.zip /tmp/p/$v; say "$v: version $(defaults read /tmp/p/$v/Hushblock.app/Contents/Info CFBundleShortVersionString), $(shasum -a 256 $v.zip | cut -c1-12)"; done
+pkill -x Hushblock; gone; cp "$D/data.json" /tmp/with-cards.json 2>/dev/null
+for round in $(seq 9); do
+  for v in fixed before published; do
+    [ -d $A ] && mv $A "/tmp/used/$round-$v.app"; ditto /tmp/p/$v/Hushblock.app $A
+    mv "$D" "/tmp/used/data-$round-$v" 2>/dev/null; mkdir -p "$D"; kind=first
+    if [ $((round % 2)) = 0 ] && [ -s /tmp/with-cards.json ]; then cp /tmp/with-cards.json "$D/data.json"; kind=cards; fi
+    sudo purge 2>/dev/null; n="$v-$round-$kind"
+    open --stderr "out/starts/$n.err" $A; for _ in $(seq 40); do pgrep -x Hushblock >/dev/null && break; sleep 0.25; done
+    sleep 6; still=$(pgrep -x Hushblock >/dev/null && echo yes || echo NO)
+    [ $still = NO ] && screencapture -x "out/starts/$n.png"
+    pkill -x Hushblock; gone; say "$n: running after 6 s: $still, error text $(wc -c < out/starts/$n.err | tr -d ' ') bytes"
   done
-  say "$v: $ok of 12 starts stayed up"
 done
-ls -la ~/Library/Logs/DiagnosticReports 2>/dev/null | tee -a out/starts.txt
-cp ~/Library/Logs/DiagnosticReports/*ushblock* out/starts/ 2>/dev/null
-find out/starts -size 0 -delete
+for v in fixed before published; do say "RESULT $v: $(grep -c "^[0-9:]* $v-.*: yes" out/starts.txt) of 9 starts stayed up"; done
+find out/starts -size 0 -delete; for f in out/starts/*.err; do [ -f "$f" ] && { head -c 2500 "$f" > "$f.txt"; mv "$f" /tmp/used/; }; done
 true
